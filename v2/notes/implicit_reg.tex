@@ -34,6 +34,9 @@ Gradient descent with label noise drifts along the set of interpolating paramete
 \smallskip\noindent
 The statement concerns a single point of $\Gamma$ and the stationary law of the linearized jitter. It does not describe trajectories; for these see \cite{Kat91,LWA22,DML21} and Remark~\ref{rem:scope}. The proofs are complete. The identities were also checked numerically (Remark~\ref{rem:numerics}).
 
+\smallskip\noindent
+Section~\ref{sec:explicit} treats explicit regularization, i.e.\ the gradient flow of $F+\lambda R$ as $\lambda\to0$. It describes whole trajectories. The flow first minimizes $F$, following the unregularized flow, and then, on the time scale $1/\lambda$, descends $R$ along $\Gamma$, including through singular points of $\Gamma$ (Theorem~\ref{thm:fit}). There the proofs are sketched.
+
 \section{Setting}
 
 Let $\Theta$ be a finite-dimensional Euclidean space, $V$ a finite-dimensional real vector space, $\varphi\colon\Theta\to V$ a polynomial map, and $\M=\varphi(\Theta)$. Let $L\colon V\to\R$ be a polynomial of degree $2$, not necessarily homogeneous, with
@@ -241,11 +244,191 @@ We checked Theorem~\ref{thm:main} on the shallow quadratic network $\varphi(a,w)
 \end{itemize}
 \end{remark}
 
+\section{Explicit regularization: fit, then regularize}\label{sec:explicit}
+
+In this section the regularization is explicit. We add $\lambda R$ to the loss, for a small $\lambda>0$, and show that the gradient flow first minimizes $F$, following the unregularized flow, and then, on the time scale $1/\lambda$, descends $R$ along $\Gamma$. This is the mechanism usually invoked for grokking and for the second descent of epoch-wise double descent. For weight decay, and when the set of minima is a Morse--Bott manifold, it is the result of \cite{BPD25}; see also \cite{Mus25,LJLDLH24}. The statement below does not assume that $\Gamma$ is smooth. The rates are governed by the {\L}ojasiewicz exponent of $F$ along $\Gamma$, an invariant of the interpolating scheme. At singular points, the second descent is described through the vector fields tangent to that scheme. We use the companion note \cite{CR} on convergence rates, applied to the data map $g$ below in place of $\varphi-f^*$.
+
+\paragraph{The data map.}
+Let $q=\rank Q$ and write $L=\|\Lambda\|^2$ with $\Lambda\colon V\to\R^q$ affine, e.g.\ $\Lambda(f)=B(f-f_0)$ for a linear map $B\colon V\to\R^q$ with $Q(a,b)=\ip{Ba}{Bb}$. The \emph{data map} is $g=\Lambda\circ\varphi\colon\Theta\to\R^q$, so that
+\[
+F=\|g\|^2,\qquad \nabla F=2\,dg_\theta^{\top}g,\qquad A_\theta=dg_\theta^{\top}dg_\theta,\qquad \Gamma=g^{-1}(0).
+\]
+For the mean squared error with surjective evaluation map, $g(\theta)=n^{-1/2}(f_\theta(x_i)-y_i)_i$ and $dg_\theta=n^{-1/2}J_\theta$. Since $\ker A_\theta=\ker dg_\theta$, a point $\theta\in\Gamma$ is clean if and only if $\dim\ker dg_\theta=\dim_\theta\Gamma$, i.e.\ if and only if the scheme $g=0$ is smooth at $\theta$ \cite[Thm.~``Zero-loss limits and the fiber'', (B2)]{CR}. Let $\Sigma\subseteq\Gamma$ be the closed set of points that are not clean.
+
+\paragraph{The tangent space of the scheme.}
+For $\theta\in\Gamma$, let $T^g_\theta\subseteq\Theta$ be the set of values $v(\theta)$ of the $C^1$ vector fields $v$, defined near $\theta$, such that
+\begin{equation}\label{eq:Tg}
+\|dg_\vartheta\,v(\vartheta)\|\le C_v\,\|g(\vartheta)\|\qquad\text{for all $\vartheta$ near $\theta$.}
+\end{equation}
+It is a linear subspace of $\ker dg_\theta$. For such $v$, since $\nabla F=2\,dg^\top g$,
+\begin{equation}\label{eq:almost-invariant}
+|\ip{\nabla F}{v}|=2\,|\ip{g}{dg\,v}|\le 2C_v\,F\qquad\text{near }\theta .
+\end{equation}
+So along $v$ the derivative of $F$ is bounded by $F$ itself, and not merely by $\|\nabla F\|$. The \emph{slope of $R$ along the scheme} at $\theta\in\Gamma$ is $|\partial_gR|(\theta)=\|P_{T^g_\theta}\nabla R(\theta)\|$.
+
+\begin{lemma}\label{lem:Tg}
+Let $\theta\in\Gamma$.
+\begin{enumerate}[label=(\roman*)]
+\item If $\theta$ is clean, then $T^g_\theta=T_\theta\Gamma$, and $|\partial_gR|(\theta)$ is the norm of the gradient of $R|_\Gamma$ at $\theta$.
+\item If a group acts linearly on $\Theta$ with $\varphi(h\theta)=\varphi(\theta)$, then $\xi\theta\in T^g_\theta$ for every $\xi$ in its Lie algebra.
+\item The local flow of a vector field satisfying \eqref{eq:Tg} preserves $\Gamma$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) By the proof of (B2) and Lemma ``Generators'' in \cite{CR}, there are analytic coordinates $(s,u)$ centred at $\theta$ in which $\Gamma=\{u=0\}$ and $g=A(s,u)\,u$, with $A(\theta)$ injective. Then $\partial_{s_j}g=(\partial_{s_j}A)\,u=O(\|u\|)=O(\|g\|)$. So the coordinate fields $\partial_{s_j}$ satisfy \eqref{eq:Tg}, and their values span $T_\theta\Gamma=\ker dg_\theta\supseteq T^g_\theta$. (ii) $dg_\theta(\xi\theta)=\frac{d}{dt}\big|_{t=0}\Lambda\big(\varphi(\exp(t\xi)\theta)\big)=0$. (iii) Along an integral curve, $\frac{d}{dt}\|g\|^2=2\ip{g}{dg\,v}$ has absolute value at most $2C_v\|g\|^2$. By Grönwall's lemma, forwards and backwards in time, $g$ stays zero if it starts at zero.
+\end{proof}
+
+\paragraph{Setting.}
+Let $R\colon\Theta\to\R$ be a coercive polynomial, e.g.\ $R(\theta)=\|\theta\|^2$ (weight decay). For $\lambda\ge0$, let $\theta^\lambda$ be the solution of
+\begin{equation}\label{eq:reg-flow}
+\dot\theta=-\nabla F(\theta)-\lambda\nabla R(\theta),\qquad \theta^\lambda(0)=\theta_0 .
+\end{equation}
+For $\lambda>0$, $F_\lambda=F+\lambda R$ is coercive and $\frac{d}{dt}F_\lambda(\theta^\lambda)=-\|\dot\theta^\lambda\|^2$. So $\theta^\lambda$ is bounded and, by the convergence theorem of the Primer, it converges to a critical point $\theta^\lambda_*$ of $F_\lambda$. We assume that \emph{the unregularized flow interpolates}: $\theta^0(t)\to\theta_\infty\in\Gamma$. Let $\mathcal K=\Gamma\cap\{R\le R(\theta_\infty)+1\}$, a compact set, and fix $\rho\in[\frac12,1)$, $c>0$ and a bounded open set $U\supseteq\mathcal K$ with
+\begin{equation}\label{eq:loj}
+\|\nabla F(\theta)\|\ge c\,F(\theta)^\rho\qquad\text{for }\theta\in U .
+\end{equation}
+They exist by the {\L}ojasiewicz inequality \cite{Loj63} at the points of $\mathcal K$ and compactness, since an inequality with exponent $\rho$ also holds with every larger exponent where $F\le1$. One can take $\rho=\frac12$ if and only if $\mathcal K\cap\Sigma=\emptyset$, by (B2) of \cite{CR}.
+
+\begin{theorem}[Fit, then regularize]\label{thm:fit}
+There is $C>0$ such that, with $T_1=C\log\frac1\lambda$ if $\rho=\frac12$ and $T_1=C\lambda^{-(2\rho-1)/\rho}$ if $\rho>\frac12$, the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item\label{it:first} \emph{First descent: the loss.} For all sufficiently small $\lambda$, $F(\theta^\lambda(t))\le C\lambda^{1/\rho}$ for all $t\ge T_1$. For every family of times $t_\lambda$ with $\lambda t_\lambda\to0$,
+\[
+\sup_{0\le t\le t_\lambda}\|\theta^\lambda(t)-\theta^0(t)\|\longrightarrow0\qquad(\lambda\to0).
+\]
+In particular, on $[T_1,t_\lambda]$ the parameters stay near $\theta_\infty$, and $R(\theta^\lambda(t))\to R(\theta_\infty)$ uniformly.
+\item\label{it:second} \emph{Second descent: the regularizer.} Let $\gamma_\lambda(\tau)=\theta^\lambda(\tau/\lambda)$. As $\lambda\to0$, the curves $\gamma_\lambda$ are precompact in $C_{\mathrm{loc}}((0,\infty);\Theta)$. Every limit $\gamma$ along a sequence $\lambda_k\to0$ satisfies:
+ \begin{enumerate}[label=(\arabic*)]
+ \item\label{it:in-gamma} $\gamma(\tau)\in\Gamma$ for $\tau>0$, and $\gamma(\tau)\to\theta_\infty$ as $\tau\to0$;
+ \item\label{it:edi} for $0\le\tau_1\le\tau_2$,
+ \[
+ R(\gamma(\tau_1))-R(\gamma(\tau_2))\ \ge\ \frac12\int_{\tau_1}^{\tau_2}\Big(\|\gamma'(\tau)\|^2+|\partial_gR|(\gamma(\tau))^2\Big)\,d\tau ,
+ \]
+ with the lower integral if $|\partial_gR|\circ\gamma$ is not measurable;
+ \item\label{it:flow} on every interval on which $\gamma$ stays in a submanifold $\Gamma'\subseteq\Gamma$ with $T_\vartheta\Gamma'=T^g_\vartheta$ for all $\vartheta\in\Gamma'$, $\gamma$ solves $\gamma'=-\operatorname{grad}(R|_{\Gamma'})(\gamma)$.
+ \end{enumerate}
+ Suppose moreover that such a $\Gamma'$ is relatively open in $\Gamma$, contains $\theta_\infty$, and that the solution $\bar\gamma$ of $\bar\gamma'=-\operatorname{grad}(R|_{\Gamma'})(\bar\gamma)$, $\bar\gamma(0)=\theta_\infty$, stays in $\Gamma'$ on $[0,\tau_1]$. Then $\gamma_\lambda\to\bar\gamma$ uniformly on $[\varepsilon,\tau_1]$ for every $\varepsilon>0$, without passing to a subsequence. By Lemma~\ref{lem:Tg}, $\Gamma'$ can be the set of clean points.
+\item\label{it:end} \emph{Endpoints.} Every limit $\theta_*$ of $\theta^{\lambda_k}_*$ along a sequence $\lambda_k\to0$ lies in the connected component of $\Gamma\cap\{R\le R(\theta_\infty)\}$ that contains $\theta_\infty$, and satisfies $\nabla R(\theta_*)\perp T^g_{\theta_*}$. If $\theta_*$ is clean, then $F(\theta^{\lambda_k}_*)=O(\lambda_k^2)$. Finally, suppose that $\bar\gamma$ is as in \ref{it:second}, defined on $[0,\tau_s)$ with $\tau_s\le\infty$, and that $\bar\gamma(\tau)\to w^*$ as $\tau\to\tau_s$, where $w^*$ is a strict local minimum of $R|_\Gamma$, possibly in $\Sigma$. Then
+\[
+\lim_{\lambda\to0}\,\lim_{t\to\infty}\theta^\lambda(t)=w^* .
+\]
+\end{enumerate}
+\end{theorem}
+
+\noindent
+By \ref{it:first}, up to any time $o(1/\lambda)$ the regularizer is invisible: the trajectory is that of the unregularized flow, which interpolates. On the window $[T_1,t_\lambda]$ the training loss is at most $C\lambda^{1/\rho}$ and the model sits at the interpolant $\varphi(\theta_\infty)$, so any test error is frozen at its value there. In $\log t$, this window has length at least $\frac{1-\rho}{\rho}\log\frac1\lambda-o(\log\frac1\lambda)$. Part~\ref{it:second} describes the time scale $1/\lambda$. The model keeps interpolating and moves inside $\Gamma$ as a gradient flow of $R$. At clean points this is the Riemannian gradient flow of $R|_\Gamma$. At singular points, $R$ still decreases at least at the rate set by its slope along the scheme, and $\gamma$ cannot rest where that slope is positive. By \ref{it:end}, the second descent ends at critical points of $R$ on the scheme that can be reached from $\theta_\infty$ without increasing $R$. In particular it ends at strict minima of $R|_\Gamma$, singular ones included, when the flow approaches them.
+
+\begin{proof}[Proof sketch]
+Constants $C$ do not depend on $\lambda$ and may change from line to line. Let $C_R=\sup_U\|\nabla R\|$ and $\epsilon_\lambda=(2C_R\lambda/c)^{1/\rho}$, so that $\epsilon_\lambda/\lambda=O(\lambda^{(1-\rho)/\rho})\to0$.
+
+\emph{Step 0: energy.} Along \eqref{eq:reg-flow}, $\frac{d}{dt}F_\lambda(\theta)=-\|\dot\theta\|^2$. Since $F\ge0$, for $s\le t$,
+\begin{equation}\label{eq:energy}
+\int_s^t\|\dot\theta\|^2\le F(\theta(s))+\lambda\big(R(\theta(s))-\min R\big),\qquad R(\theta(t))\le R(\theta(s))+\frac{F(\theta(s))}{\lambda}.
+\end{equation}
+
+\emph{Step 1: the loss dominates outside a tube.} On $U$,
+\[
+\dot F=-\|\nabla F\|^2-\lambda\ip{\nabla F}{\nabla R}\le-\|\nabla F\|\,\big(\|\nabla F\|-\lambda C_R\big).
+\]
+Where $F\ge\epsilon_\lambda$, \eqref{eq:loj} gives $\|\nabla F\|\ge2\lambda C_R$. Hence $\|\dot\theta+\nabla F\|\le\frac12\|\nabla F\|$, $\dot F\le-\frac12\|\nabla F\|^2\le-\frac{c^2}{2}F^{2\rho}$, and $\frac{d}{dt}F^{1-\rho}\le-\frac{c(1-\rho)}{3}\|\dot\theta\|$. Two consequences follow, as long as the trajectory stays in $U$. First, it cannot leave the tube $\{F\le\epsilon_\lambda\}$. Second, from a point where $F\le\varepsilon$ it enters the tube within time $O(\log\frac1\lambda)$ if $\rho=\frac12$, and $O(\epsilon_\lambda^{-(2\rho-1)})=O(\lambda^{-(2\rho-1)/\rho})$ if $\rho>\frac12$. Meanwhile it travels a distance at most $3\varepsilon^{1-\rho}/(c(1-\rho))$, as in the proof of the convergence theorem of the Primer.
+
+\emph{Step 2: tracking.} Let $r>0$ be small. Choose $\varepsilon>0$ with $3\varepsilon^{1-\rho}/(c(1-\rho))<r$, and $T_0$ with $\|\theta^0(t)-\theta_\infty\|<r$ for $t\ge T_0$ and $F(\theta^0(T_0))<\varepsilon/2$. On $[0,T_0]$, Grönwall's lemma gives $\|\theta^\lambda-\theta^0\|\le C(T_0)\,\lambda$. So, for small $\lambda$, $\|\theta^\lambda(T_0)-\theta_\infty\|<2r$ and $F(\theta^\lambda(T_0))<\varepsilon$. By Step~1, the trajectory then enters the tube before $T_1$, moving by less than $r$. Inside the tube, \eqref{eq:energy} and the Cauchy--Schwarz inequality give
+\[
+\|\theta^\lambda(t)-\theta^\lambda(t')\|\le\big((t-t')(\epsilon_\lambda+C\lambda)\big)^{1/2}\le(C\lambda t_\lambda)^{1/2}\longrightarrow0
+\]
+for $t'\le t\le t_\lambda$. Hence $\|\theta^\lambda-\theta^0\|\le5r+o(1)$ on $[0,t_\lambda]$, and $r$ is arbitrary.
+
+\emph{Step 3: confinement.} By Step~2, $\theta^\lambda(T_1)\to\theta_\infty$ and $F(\theta^\lambda(T_1))\le\epsilon_\lambda$. So, by \eqref{eq:energy}, $R(\theta^\lambda(t))\le R(\theta^\lambda(T_1))+\epsilon_\lambda/\lambda=R(\theta_\infty)+o(1)$ for $t\ge T_1$. The compact set $\{F\le\epsilon_\lambda\}\cap\{R\le R(\theta_\infty)+\frac12\}$ lies in $U$ for small $\lambda$, since $\Gamma\cap\{R\le R(\theta_\infty)+\frac12\}\subseteq\mathcal K$. By Step~1 and a continuity argument, $\theta^\lambda(t)$ stays in this set for all $t\ge T_1$. This proves \ref{it:first}.
+
+\emph{Step 4: compactness and the energy inequality.} Since $\gamma_\lambda'=-(\lambda^{-1}\nabla F+\nabla R)(\gamma_\lambda)$, \eqref{eq:energy} gives, for $\lambda T_1\le\tau_1\le\tau_2$,
+\begin{equation}\label{eq:slow-energy}
+\int_{\tau_1}^{\tau_2}\|\gamma_\lambda'\|^2\,d\tau=R(\gamma_\lambda(\tau_1))-R(\gamma_\lambda(\tau_2))+\frac{F(\gamma_\lambda(\tau_1))-F(\gamma_\lambda(\tau_2))}{\lambda}.
+\end{equation}
+By Step~3, the last term is $O(\epsilon_\lambda/\lambda)=o(1)$. So the $\gamma_\lambda$ are uniformly $\frac12$-Hölder on $[\lambda T_1,\infty)$ and take values in a fixed compact set, and the Arzelà--Ascoli theorem gives precompactness. Limits lie in $\Gamma$ since $F(\gamma_\lambda)\to0$. Moreover $\gamma(\tau)\to\theta_\infty$ as $\tau\to0$, since $\gamma_\lambda(\lambda T_1)=\theta^\lambda(T_1)\to\theta_\infty$ and $\lambda T_1\to0$. This is \ref{it:second}\ref{it:in-gamma}. By \eqref{eq:slow-energy}, $R(\gamma(\tau_1))-R(\gamma(\tau_2))=\lim_k\int_{\tau_1}^{\tau_2}\|\gamma_{\lambda_k}'\|^2$. This limit is at least $\int_{\tau_1}^{\tau_2}\|\gamma'\|^2$, by lower semicontinuity of the $H^1$ seminorm under uniform convergence. It is also at least $\int_{\tau_1}^{\tau_2}|\partial_gR|(\gamma)^2$. Indeed, given $\tau$, a unit vector $w\in T^g_{\gamma(\tau)}$ and a field $v$ as in \eqref{eq:Tg} with $v(\gamma(\tau))=w$, \eqref{eq:almost-invariant} gives
+\[
+\|\gamma_\lambda'(\tau)\|\,\|v(\gamma_\lambda(\tau))\|\ \ge\ \ip{\nabla R}{v}(\gamma_\lambda(\tau))-2C_v\,\frac{F(\gamma_\lambda(\tau))}{\lambda}\ \longrightarrow\ \ip{\nabla R(\gamma(\tau))}{w}.
+\]
+So $\liminf_k\|\gamma_{\lambda_k}'(\tau)\|\ge|\partial_gR|(\gamma(\tau))$, and Fatou's lemma applies. Since the larger of two numbers is at least their mean, \ref{it:second}\ref{it:edi} follows.
+
+\emph{Step 5: identification.} If $\gamma$ stays in $\Gamma'$, then $\gamma'\in T\Gamma'=T^g$ almost everywhere. So, almost everywhere,
+\[
+(R\circ\gamma)'=\ip{P_{T^g}\nabla R}{\gamma'}\ge-|\partial_gR|\,\|\gamma'\|\ge-\tfrac12\big(|\partial_gR|^2+\|\gamma'\|^2\big).
+\]
+Integrating and comparing with \ref{it:second}\ref{it:edi} gives equality almost everywhere. This forces $\|\gamma'\|=|\partial_gR|(\gamma)$ and $\gamma'=-P_{T^g}\nabla R(\gamma)=-\operatorname{grad}(R|_{\Gamma'})(\gamma)$. Now let $\Gamma'$ be relatively open in $\Gamma$, with $\theta_\infty\in\Gamma'$. Then every limit $\gamma$ stays in $\Gamma'$ as long as it is near $\bar\gamma$, so it solves the same equation, with $\gamma(0^+)=\theta_\infty$. By uniqueness, $\gamma=\bar\gamma$ on $(0,\tau_1]$. As every subsequence has the same limit, the whole family converges.
+
+\emph{Step 6: endpoints.} The closure of $\theta^\lambda([T_1,\infty))$ is compact and connected. It lies in $\{F\le\epsilon_\lambda\}\cap\{R\le R(\theta_\infty)+o(1)\}$ and contains $\theta^\lambda(T_1)$, which tends to $\theta_\infty$, and $\theta^\lambda_*$. A subsequence converges in the Hausdorff distance to a compact connected subset of $\Gamma\cap\{R\le R(\theta_\infty)\}$ that contains $\theta_\infty$ and $\theta_*$.
+\begin{itemize}[nosep]
+\item \emph{Criticality.} At $\theta^\lambda_*$, $\nabla F=-\lambda\nabla R$. So, for $v$ as in \eqref{eq:Tg} near $\theta_*$, \eqref{eq:almost-invariant} gives $|\ip{\nabla R}{v}(\theta^\lambda_*)|\le2C_vF(\theta^\lambda_*)/\lambda\le2C_v\epsilon_\lambda/\lambda\to0$, hence $\nabla R(\theta_*)\perp T^g_{\theta_*}$.
+\item \emph{Clean limits.} Let $\theta_*$ be clean. Near $\theta_*$, write $\theta=\pi(\theta)+\xi$, with $\pi$ the nearest-point projection onto $\Gamma$ and $\xi\perp T_{\pi(\theta)}\Gamma$. Then $\nabla F(\theta)=2A_{\pi(\theta)}\xi+O(\|\xi\|^2)$, where $A_{\pi(\theta)}\ge\sigma^2>0$ on the normal space, since $\rank dg$ is constant on $\Gamma$ near $\theta_*$. The normal component of $\nabla F(\theta^\lambda_*)=-\lambda\nabla R(\theta^\lambda_*)$ gives $\|\xi\|=O(\lambda)$, hence $F(\theta^\lambda_*)=O(\lambda^2)$.
+\item \emph{Strict minima.} Let $w^*$ be as in \ref{it:end}. Fix $r>0$ such that $w^*$ is the only minimum of $R$ on $\Gamma\cap\overline{B}(w^*,2r)$, and let $m=\min\{R(u)-R(w^*):u\in\Gamma,\ r/2\le\|u-w^*\|\le2r\}>0$. Points of the tube are $o(1)$-close to $\Gamma$. So, for small $\lambda$, every point $\theta$ of the tube with $\|\theta-w^*\|=r$ has $R(\theta)\ge R(w^*)+m/2$. Choose $\tau_1<\tau_s$ with $\|\bar\gamma(\tau_1)-w^*\|<r/4$ and $R(\bar\gamma(\tau_1))<R(w^*)+m/8$. By \ref{it:second}, for small $\lambda$, $\|\theta^\lambda(\tau_1/\lambda)-w^*\|<r/2$ and $R(\theta^\lambda(\tau_1/\lambda))<R(w^*)+m/4$. If the trajectory reached the sphere $\|\theta-w^*\|=r$ at a later time, \eqref{eq:energy} would give $R<R(w^*)+m/4+\epsilon_\lambda/\lambda<R(w^*)+m/2$ there, a contradiction. So $\theta^\lambda_*\in\overline{B}(w^*,r)$ for small $\lambda$, and $r$ is arbitrary.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{remark}[Invariants and time scales]\label{rem:fit-invariants}
+One can take $\rho=\frac12$ if and only if $\mathcal K$ consists of clean points. Then $T_1=O(\log\frac1\lambda)$ and the residual loss is $O(\lambda^2)$. At the points where \cite{CR} computes the exponent, namely isolated points of $\Gamma$, a manifold thickened in one direction, and the flat directions of an inactive neuron, one has $\rho=1-\frac1{2\ell}$, where $\ell$ is the order of contact of the scheme $g=0$. Then the residual loss is $O(\lambda^{2\ell/(2\ell-1)})$, $T_1=O(\lambda^{-(2\ell-2)/(2\ell-1)})$, and the plateau $[T_1,t_\lambda]$ has length at least $\frac{1}{2\ell-1}\log\frac1\lambda-o(\log\frac1\lambda)$ in $\log t$. In general $\rho\le1-1/(2D(6D-3)^{\dim\Theta-1})$, where $D=\deg\varphi$ \cite{DK05}. By Step~1, the loss drives the dynamics, $\|\dot\theta+\nabla F\|\le\frac12\|\nabla F\|$, wherever $\|g(\theta)\|\ge(2C_R\lambda/c)^{1/(2\rho)}$. Near clean points this holds as long as the residual exceeds a multiple of $\lambda$. With order of contact $\ell$ and $\rho=1-\frac1{2\ell}$, it holds at distance at least $C\lambda^{1/(2\ell-1)}$ from $\Gamma$. The tracking statement in \ref{it:first}, and the bound $F\le C\lambda^{1/\rho}$ on $[T_1,t_\lambda]$, only use \eqref{eq:loj} near $\theta_\infty$ and $R$ bounded below; there $\rho$ can be the exponent at $\theta_\infty$. For generic labels, i.e.\ generic translates of $H$, $\Sigma=\emptyset$ (Remark~\ref{rem:clean}). Singular points matter for labels produced by a smaller model, and because the second descent tends to move towards them, e.g.\ towards subnetworks.
+\end{remark}
+
+\begin{remark}[The tangent space of the scheme]\label{rem:Tg}
+(i) Beyond clean points, $T^g_\theta=T_\theta\Gamma$ in the normal forms of \cite{CR}:
+\begin{itemize}[nosep]
+\item For a manifold thickened in one direction, with ideal $(u,x^m)$, one has $g=A\,(u,x^m)$ and $\partial_sg=(\partial_sA)(u,x^m)=O(\|g\|)$.
+\item Along the flat directions of an inactive neuron, $\partial_sg=O(\delta+\|w\|^k)=O(\|g\|)$, by the estimate $\|g\|\asymp\delta+\|w\|^k$ in the proof of Proposition ``Flat directions'' there.
+\end{itemize}
+In these cases, $\Gamma'$ in \ref{it:second}\ref{it:flow} can be the singular branch itself; see the second item of Remark~\ref{rem:fit-numerics}.
+
+(ii) By Lemma~\ref{lem:Tg}(ii), symmetry generators $\xi\theta$ lie in $T^g_\theta$. For weight decay $R=\|\theta\|^2$ and $\xi$ self-adjoint with $\mu_\xi(\theta)=\frac12\ip{\xi\theta}{\theta}$ (Remark~\ref{rem:scope}), $\ip{\nabla R(\theta)}{\xi\theta}=4\mu_\xi(\theta)$. So $|\partial_gR|(\theta)\ge4|\mu_\xi(\theta)|/\|\xi\theta\|$: the slope is positive at unbalanced points. Since $\ip{\nabla F}{\xi\theta}=0$, along \eqref{eq:reg-flow} one has exactly $\mu_\xi(\theta^\lambda(t))=e^{-4\lambda t}\mu_\xi(\theta_0)$ \cite{KSGYT21}: the balancing part of the second descent is explicit.
+
+(iii) By Lemma~\ref{lem:Tg}(iii), the flows of the fields \eqref{eq:Tg} are local diffeomorphisms preserving $\Gamma$, hence its canonical Whitney stratification. So $T^g_\theta$ is contained in the tangent space at $\theta$ of the stratum through $\theta$. We do not know whether equality holds at generic points of every stratum. A stratification satisfying Thom's condition $(a_F)$, which exists \cite{KP94}, gives the criticality statement of \ref{it:end} with the tangent spaces of strata in place of $T^g$. The fields \eqref{eq:Tg} avoid stratification theory.
+\end{remark}
+
+\begin{remark}[Relation to the literature]\label{rem:fit-literature}
+Let $R=\frac12\|\theta\|^2$, and suppose $\Gamma$ is clean everywhere, i.e.\ a Morse--Bott manifold of minima, with a uniform gap. Then the identification in \ref{it:second} and the statements on clean endpoints and strict minima in \ref{it:end} are Propositions~2--4 of \cite{BPD25}. There they are proved through the limit map of the unregularized flow, which is $C^2$ near Morse--Bott minima. \cite{BPD25} leave open the case where the Riemannian flow converges to a singular point of the zero-loss set (their Appendix~C); this is the last statement of \ref{it:end}. \cite{Mus25} gives a related account, notes that the zero-loss set may be singular, and shows that it is not for almost every dataset. \cite{LJLDLH24} prove an early/late dichotomy for homogeneous networks at large initialization. The proof of \ref{it:second} follows the scheme of $\Gamma$-convergence of gradient flows \cite{SS04}, written with curves of maximal slope \cite{AGS08}: \ref{it:second}\ref{it:edi} is the energy-dissipation inequality for $R$ restricted to $\Gamma$, with the slope along the scheme. Two ingredients are specific here. The tube of Step~3 makes $F/\lambda$ negligible, and the fields \eqref{eq:Tg} make the slope inequality available at singular points.
+\end{remark}
+
+\begin{remark}[What is not claimed]\label{rem:fit-limits}
+Uniqueness of $\gamma$ is not claimed beyond points of $\Sigma$ where $T^g$ is smaller than the directions in which $\gamma$ could continue, e.g.\ where several branches of $\Gamma$ meet at a point that is not a minimum of $R|_\Gamma$. There, different sequences $\lambda_k\to0$ may give different limits, and \ref{it:second}\ref{it:edi} does not choose between them. Nor does the theorem say anything about generalization: whether the endpoint of the second descent has a smaller test error than $\varphi(\theta_\infty)$ depends on the target. At clean points one can also compute the residual on the plateau, formally:
+\[
+g\approx-\tfrac\lambda2\,(dg\,dg^\top)^+dg\,\nabla R,\qquad F\approx\tfrac{\lambda^2}{4}\ip{\nabla R}{A_\theta^+\nabla R}.
+\]
+For the mean squared error this reads $f_\theta(X)-y\approx-\frac{\lambda n}{2}(J_\theta J_\theta^\top)^{-1}J_\theta\nabla R$. For weight decay $R=\|\theta\|^2$ and $\varphi$ homogeneous of degree $D$ in $\theta$, $J_\theta\nabla R=2D\,f_\theta(X)$.
+\end{remark}
+
+\begin{remark}[Numerical check]\label{rem:fit-numerics}
+We integrated \eqref{eq:reg-flow} with a stiff solver.
+\begin{itemize}[nosep]
+\item \emph{Epoch-wise double descent.}
+\begin{itemize}[nosep]
+\item \emph{Setup.} The shallow quadratic network $f_\theta(x)=\sum_{j=1}^4a_j(w_j\cdot x)^2$ on $\R^4$ ($\dim\Theta=20$), with the mean squared error on $n=6$ Gaussian inputs labelled by the teacher $(e_1\cdot x)^2$. Initialization $N(0,1)$, $R=\|\theta\|^2$, $\lambda\in\{10^{-2},10^{-3},10^{-4}\}$.
+\item \emph{Without regularization.} The flow interpolates by $t\approx300$, at a point with test error $3.77$ (the $L^2$ error for Gaussian inputs).
+\item \emph{Test error.} For $\lambda=10^{-4}$, it is $2.56$, $3.17$, $2.19$, $0.55$, $0.016$ and $3\cdot10^{-4}$ at $t=100$, $t=300$ and $\lambda t=0.1,0.3,1,3$. So it descends, rises while the data are interpolated, and descends again on the time scale $1/\lambda$.
+\item \emph{Time scale.} For all three values of $\lambda$, $R$ halves at $\lambda t\approx0.26$--$0.28$ and the test error at $\lambda t\approx0.16$--$0.21$.
+\item \emph{Plateau.} For $\lambda=10^{-4}$ and $t=0.1/\lambda$, $F=1.358\cdot10^{-7}$, against $\frac{\lambda^2}{4}\ip{\nabla R}{A_\theta^+\nabla R}=1.359\cdot10^{-7}$ (Remark~\ref{rem:fit-limits}).
+\item \emph{Endpoint.} The second descent ends at the teacher with three inactive neurons: $\varphi(\theta)$ has eigenvalues $0,0,0,0.993$. There $\rank J_\theta=4<n$, so this is a point of $\Sigma$, consistent with the last part of \ref{it:end}.
+\end{itemize}
+\item \emph{A singular landing point.}
+\begin{itemize}[nosep]
+\item \emph{Setup.} One neuron $c=aw^3$ with $L(c)=c^2$ and $\theta_0=(1,\frac12)$. The unregularized flow conserves $w^2-3a^2$ and lands at $(a_\infty,0)$, with $a_\infty=(11/12)^{1/2}$. This is on the branch $\{w=0\}\subseteq\Sigma$, where $\ell=3$ and $\rho=\frac56$. The quantities measured, for $\lambda\in[10^{-6},10^{-3}]$, are the loss at $t=0.1/\lambda$, the first time the loss falls below twice that value, and $|w|$ at $t=0.1/\lambda$.
+\item \emph{Generic regularizer.} For $R=\|\theta-(2,1)\|^2$, whose gradient has a component normal to the branch, they scale like $\lambda^{1.184}$, $\lambda^{-0.801}$ and $\lambda^{0.197}$. The predictions are $\lambda^{1/\rho}=\lambda^{6/5}$, $\lambda^{-(2\rho-1)/\rho}=\lambda^{-4/5}$ and $\lambda^{1/(2\ell-1)}=\lambda^{1/5}$, so the exponents of \ref{it:first} are attained.
+\item \emph{Weight decay.} For $R=\|\theta\|^2$, whose gradient is tangent to the branch, the same quantities scale like $\lambda^{1.495}$, $\lambda^{-1.000}$ and $\lambda^{0.249}$. The flat direction is fitted only on the time scale $1/\lambda$, and \ref{it:first} holds as an upper bound.
+\item \emph{Gradient flow on the branch.} The branch is a submanifold with $T^g=T\Gamma$ (Remark~\ref{rem:Tg}), and \ref{it:second}\ref{it:flow} predicts $a(\tau)=a_\infty e^{-2\tau}$, i.e.\ $a=0.7839$ at $\lambda t=0.1$. The computed values are $0.7851$, $0.7843$ and $0.7840$ for $\lambda=10^{-4},10^{-5},10^{-6}$.
+\end{itemize}
+\end{itemize}
+\end{remark}
+
 \begin{thebibliography}{99}\small
+
+\bibitem{AGS08} L.~Ambrosio, N.~Gigli, G.~Savar\'e. \emph{Gradient Flows in Metric Spaces and in the Space of Probability Measures}. Lectures in Mathematics ETH Z\"urich, Birkh\"auser, 2nd edition, 2008.
 
 \bibitem{BGVV20} G.~Blanc, N.~Gupta, G.~Valiant, P.~Valiant. Implicit regularization for deep neural networks driven by an Ornstein--Uhlenbeck like process. Conference on Learning Theory (COLT), 2020. arXiv:1904.09080.
 
 \bibitem{BCR98} J.~Bochnak, M.~Coste, M.-F.~Roy. \emph{Real Algebraic Geometry}. Springer, 1998.
+
+\bibitem{BPD25} E.~Boursier, S.~Pesme, R.-A.~Dragomir. A theoretical framework for grokking: interpolation followed by Riemannian norm minimisation. Advances in Neural Information Processing Systems (NeurIPS), 2025. arXiv:2505.20172.
+
+\bibitem{CR} Convergence rates of gradient flows of polynomial models: {\L}ojasiewicz exponents, worst cases, and the scheme-theoretic fiber. Companion note (\texttt{convergence.tex}), November 2026.
+
+\bibitem{DK05} D.~D'Acunto, K.~Kurdyka. Explicit bounds for the {\L}ojasiewicz exponent in the gradient inequality for polynomials. Annales Polonici Mathematici 87, 51--61, 2005.
 
 \bibitem{DML21} A.~Damian, T.~Ma, J.~D.~Lee. Label noise SGD provably prefers flat global minimizers. Advances in Neural Information Processing Systems (NeurIPS), 2021. arXiv:2106.06530.
 
@@ -253,7 +436,19 @@ We checked Theorem~\ref{thm:main} on the shallow quadratic network $\varphi(a,w)
 
 \bibitem{Kat91} G.~S.~Katzenberger. Solutions of a stochastic differential equation forced onto a manifold by a large drift. Annals of Probability 19(4), 1587--1628, 1991.
 
+\bibitem{KSGYT21} D.~Kunin, J.~Sagastuy-Brena, S.~Ganguli, D.~L.~K.~Yamins, H.~Tanaka. Neural mechanics: symmetry and broken conservation laws in deep learning dynamics. International Conference on Learning Representations (ICLR), 2021. arXiv:2012.04728.
+
+\bibitem{KP94} K.~Kurdyka, A.~Parusi\'nski. $w_f$-stratification of subanalytic functions and the {\L}ojasiewicz inequality. Comptes Rendus de l'Acad\'emie des Sciences, S\'erie~I 318(2), 129--133, 1994.
+
 \bibitem{LWA22} Z.~Li, T.~Wang, S.~Arora. What happens after SGD reaches zero loss? A mathematical framework. International Conference on Learning Representations (ICLR), 2022. arXiv:2110.06914.
+
+\bibitem{Loj63} S.~{\L}ojasiewicz. Une propri\'et\'e topologique des sous-ensembles analytiques r\'eels. In \emph{Les \'Equations aux D\'eriv\'ees Partielles}, \'Editions du CNRS, Paris, 87--89, 1963.
+
+\bibitem{LJLDLH24} K.~Lyu, J.~Jin, Z.~Li, S.~S.~Du, J.~D.~Lee, W.~Hu. Dichotomy of early and late phase implicit biases can provably induce grokking. International Conference on Learning Representations (ICLR), 2024. arXiv:2311.18817.
+
+\bibitem{Mus25} T.~Musat. The geometry of grokking: norm minimization on the zero-loss manifold. Preprint, 2025. arXiv:2511.01938.
+
+\bibitem{SS04} E.~Sandier, S.~Serfaty. Gamma-convergence of gradient flows with applications to Ginzburg--Landau. Communications on Pure and Applied Mathematics 57(12), 1627--1672, 2004.
 
 \bibitem{WZ65} E.~Wong, M.~Zakai. On the convergence of ordinary integrals to stochastic integrals. Annals of Mathematical Statistics 36(5), 1560--1564, 1965.
 
