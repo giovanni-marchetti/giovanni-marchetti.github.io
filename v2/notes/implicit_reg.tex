@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Cov}{Cov}
+
+\title{Noisy affine constraints and implicit regularization\\[4pt]\large The averaged gradient of label noise on $\varphi^{-1}(\M\cap H)$}
+\author{}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+Gradient descent with label noise drifts along the set of interpolating parameters in the direction that decreases the trace of the Hessian of the loss \cite{BGVV20,DML21,LWA22}. This note gives a geometric version of the computation behind this effect. The loss is any nonnegative quadratic polynomial $L$ on the ambient space $V$, whose zero set is an affine subspace $H$. Label noise becomes a random translation of $H$, and the interpolating parameters become $\Gamma=\varphi^{-1}(\M\cap H)$. At a clean point of $\Gamma$, averaging the noisy gradient over the jitter that the noise itself creates leaves, along $\Gamma$, the gradient of an explicit function $R_\eta$. It is a log-determinant whose first-order term pairs the Hessian of $L$ with the neural tangent kernel (Theorem~\ref{thm:main}).
+
+\smallskip\noindent
+The statement concerns a single point of $\Gamma$ and the stationary law of the linearized jitter. It does not describe trajectories; for these see \cite{Kat91,LWA22,DML21} and Remark~\ref{rem:scope}. The proofs are complete. The identities were also checked numerically (Remark~\ref{rem:numerics}).
+
+\section{Setting}
+
+Let $\Theta$ be a finite-dimensional Euclidean space, $V$ a finite-dimensional real vector space, $\varphi\colon\Theta\to V$ a polynomial map, and $\M=\varphi(\Theta)$. Let $L\colon V\to\R$ be a polynomial of degree $2$, not necessarily homogeneous, with
+\[
+L\ge0,\qquad H=L^{-1}(0)\neq\emptyset .
+\]
+Every $f_0\in H$ is a minimum of $L$, so $\nabla L(f_0)=0$ and
+\[
+L(f)=Q(f-f_0),\qquad Q=\tfrac12\nabla^2L,
+\]
+where $Q$ is a positive semi-definite quadratic form on $V$, constant since $\deg L=2$. We also write $Q(a,b)$ for its polar bilinear form. Hence $H=f_0+\ker Q$ is an affine subspace, with direction $H_0=\ker Q$ and codimension $\rank Q$. Conversely, every affine subspace $H$ is the zero set of such an $L$, e.g.\ of $\operatorname{dist}(\cdot,H)^2$ for any Euclidean structure on $V$. Nonnegativity is needed: the zero set of an arbitrary quadratic polynomial is a quadric, such as a pair of hyperplanes or a sphere, and it is not the set of minima of $L$. Set
+\[
+F=L\circ\varphi,\qquad \Gamma=F^{-1}(0)=\varphi^{-1}(H)=\varphi^{-1}(\M\cap H).
+\]
+Examples:
+\begin{itemize}[nosep]
+\item the mean squared error on a dataset, with $H$ the interpolating subspace (Remark~\ref{rem:labels});
+\item $L(f)=\operatorname{dist}(f,H)^2$ for a Euclidean structure on $V$;
+\item $L(f)=\|f-f^*\|^2$, with $H=\{f^*\}$ (Remark~\ref{rem:target}).
+\end{itemize}
+
+\paragraph{The kernel paired with the loss.}
+For $\theta\in\Theta$, let $A_\theta\colon\Theta\to\Theta$ be the self-adjoint operator with
+\[
+\ip{A_\theta v}{w}=Q(d\varphi_\theta v,\,d\varphi_\theta w),
+\]
+i.e.\ the pullback of $Q$ by $d\varphi_\theta$. It is positive semi-definite, $\ker A_\theta=d\varphi_\theta^{-1}(H_0)$, and for any orthonormal basis $(e_a)$ of $\Theta$,
+\[
+\tr A_\theta=\sum_aQ\big(\partial_{e_a}\varphi(\theta)\big)=\tfrac12\ip{\nabla^2L}{K_\theta},\qquad K_\theta=\sum_a\partial_{e_a}\varphi(\theta)\otimes\partial_{e_a}\varphi(\theta)\in\operatorname{Sym}^2V .
+\]
+Here $K_\theta$ is the neural tangent kernel \cite{JGH18}, i.e.\ $d\varphi_\theta\,d\varphi_\theta^*$ read as a symmetric tensor, so no scalar product on $V$ is needed, and $\ip{\cdot}{\cdot}$ is the natural pairing between quadratic forms on $V$ and $\operatorname{Sym}^2V$. Since $Q$ vanishes on $H_0$, only the components of the derivatives $\partial_{e_a}\varphi(\theta)$ transverse to $H$ enter.
+
+\paragraph{Clean points.}
+A point $\theta\in\Gamma$ is \emph{clean} if, near $\theta$, $\Gamma$ is a smooth submanifold of $\Theta$ with $T_\theta\Gamma=\ker A_\theta=d\varphi_\theta^{-1}(H_0)$. Since $\nabla^2F(\theta)=2A_\theta$ (Lemma~\ref{lem:structure}), this means that $F$ is Morse--Bott along $\Gamma$ at $\theta$. If $\varphi$ is transversal to $H$ at $\theta$, i.e.\ $d\varphi_\theta(\Theta)+H_0=V$, then $\theta$ is clean. Indeed, choose an affine surjection $\Lambda\colon V\to\R^{\rank Q}$ with $H=\Lambda^{-1}(0)$. Then $\Lambda\circ\varphi$ is a submersion at $\theta$, and the submersion theorem applies to $\Gamma=(\Lambda\circ\varphi)^{-1}(0)$ (see Remark~\ref{rem:clean} for genericity). At a clean point, let $P_T$ and $P_N$ be the orthogonal projections onto $T_\theta\Gamma$ and onto its complement $N_\theta=\im A_\theta$, and let $H_\theta=\nabla^2F(\theta)$.
+
+\paragraph{Notation for derivatives.}
+For $u\in\Theta$, $\nabla^3F(\theta)[u]$ is the symmetric operator on $\Theta$ with $\ip{\nabla^3F(\theta)[u]v}{w}=d^3F(\theta)[u,v,w]$. For a symmetric operator $S$, $\nabla^3F(\theta)[S]\in\Theta$ is defined by $\ip{\nabla^3F(\theta)[S]}{u}=\tr\big(S\,\nabla^3F(\theta)[u]\big)$; similarly for higher derivatives and tensors.
+
+\paragraph{Noise.}
+Let $\zeta_0,\zeta_1,\dots$ be independent centered Gaussian vectors in $V$ that are isotropic of variance $s>0$ with respect to $Q$:
+\[
+\E\big[Q(\zeta_t,a)\,Q(\zeta_t,b)\big]=s\,Q(a,b)\qquad\text{for all }a,b\in V .
+\]
+For instance, $\zeta_t=\sqrt s\sum_kg_{t,k}e_k$ with independent standard Gaussians $g_{t,k}$ and $(e_k)$ a $Q$-orthonormal basis of a complement of $H_0$. Only the class of $\zeta_t$ modulo $H_0$ matters. The constraint is translated at every step, $H_t=H+\zeta_t$, with loss $L_t(f)=L(f-\zeta_t)$, and the noisy gradient descent is
+\begin{equation}\label{eq:gd}
+\theta_{t+1}=\theta_t-\eta\,\nabla(L_t\circ\varphi)(\theta_t).
+\end{equation}
+Since $L_t(f)=L(f)-2Q(f-f_0,\zeta_t)+Q(\zeta_t)$, we have
+\begin{equation}\label{eq:kick}
+\nabla(L_t\circ\varphi)(\theta)=\nabla F(\theta)-\kappa_\theta(\zeta_t),\qquad \ip{\kappa_\theta(\zeta)}{v}=2\,Q(\zeta,d\varphi_\theta v),\qquad \E\,L_t=L+s\rank Q .
+\end{equation}
+Writing $\theta_t=\theta+\delta_t$ with $\theta\in\Gamma$, and keeping the terms of order at most one in $\delta_t$ and in $\zeta_t$, gives the \emph{linearized jitter}
+\begin{equation}\label{eq:jitter}
+\delta_{t+1}=(I-\eta H_\theta)\,\delta_t+\eta\,\kappa_\theta(\zeta_t),\qquad \delta_0=0 .
+\end{equation}
+
+\section{Result}
+
+\begin{theorem}[Noisy affine constraints]\label{thm:main}
+Let $\theta\in\Gamma$ be clean, and $0<\eta\|H_\theta\|<2$.
+\begin{enumerate}[label=(\roman*)]
+\item\label{it:jitter} The kicks $\eta\,\kappa_\theta(\zeta_t)$ have covariance $2\eta^2s\,H_\theta$. The jitter $\delta_t$ of \eqref{eq:jitter} is centered Gaussian with covariance
+\[
+C_t=S_\eta-(I-\eta H_\theta)^tS_\eta(I-\eta H_\theta)^t\ \longrightarrow\ S_\eta:=\eta s\,\big(I-\tfrac{\eta}{2}H_\theta\big)^{-1}P_N .
+\]
+\item\label{it:drift} On a neighborhood $U$ of $\theta$, the function
+\[
+R_\eta(\theta')=-s\log\det\big(I-\eta A_{\theta'}\big)=\sum_{j\ge1}\frac{\eta^js}{j}\tr\big(A_{\theta'}^j\big)=\tfrac{\eta s}{2}\ip{\nabla^2L}{K_{\theta'}}+O(\eta^2s)
+\]
+is defined and smooth, and
+\begin{equation}\label{eq:identity}
+\tfrac12\,P_T\,\nabla^3F(\theta)[S_\eta]=P_T\nabla R_\eta(\theta).
+\end{equation}
+Consequently, if $\delta\sim N(0,S_\eta)$ is independent of $\zeta_t$, then
+\begin{equation}\label{eq:averaged}
+P_T\,\E\big[\nabla(L_t\circ\varphi)(\theta+\delta)\big]=P_T\nabla R_\eta(\theta)+O(s^2\eta^2),
+\end{equation}
+where the constant depends only on the derivatives of $F$ at $\theta$ and on $\eta\|H_\theta\|$.
+\end{enumerate}
+\end{theorem}
+
+\noindent
+Since $P_T\nabla R_\eta(\theta)$ is the gradient of the restriction $R_\eta|_\Gamma$, the tangential part of the noisy gradient, averaged over the stationary jitter, is the gradient of $R_\eta|_\Gamma$ up to $O(s^2\eta^2)$. So, to first order, the noisy dynamics moves along $\varphi^{-1}(\M\cap H)$ as gradient descent of $\frac{\eta s}{2}\ip{\nabla^2L}{K_\theta}=\eta s\sum_aQ(\partial_{e_a}\varphi)$. This measures, through $Q$, how fast the parametrization moves across $H$. The higher terms of $R_\eta$ penalize the large eigenvalues of $A_\theta$ more, which is the large-step effect of \cite{DML21}. Note that $R_\eta$ depends on $\theta$ and not only on $\varphi(\theta)$. Its minimum over a fiber $\varphi^{-1}(f)$, $f\in\M\cap H$, is the induced regularizer on $\M\cap H$.
+
+\section{Proof}
+
+\begin{lemma}\label{lem:structure}
+Let $\theta\in\Gamma$. Then $\nabla F(\theta)=0$, $\nabla^2F(\theta)=2A_\theta$, and $d^3F(\theta)[u,v,w]=0$ for all $u,v,w\in\ker A_\theta$. If $\theta$ is clean, then $\ker\nabla^2F(\theta)=T_\theta\Gamma$.
+\end{lemma}
+
+\begin{proof}
+Fix $f_0\in H$ and let $g=\varphi-f_0\colon\Theta\to V$, so that $F=Q(g,g)$ and $dg_\theta=d\varphi_\theta$. Then
+\begin{align*}
+dF&=2Q(g,dg),\qquad d^2F[v,w]=2Q(dg\,v,dg\,w)+2Q(g,d^2g[v,w]),\\
+d^3F[u,v,w]&=2Q(d^2g[u,v],dg\,w)+2Q(dg\,v,d^2g[u,w])\\
+&\quad+2Q(dg\,u,d^2g[v,w])+2Q(g,d^3g[u,v,w]).
+\end{align*}
+For a positive semi-definite form, $Q(a,a)=0$ implies $Q(a,\cdot)=0$. At $\theta$ we have $g(\theta)\in H_0=\ker Q$, so the terms containing $g$ vanish, which gives the first two claims. If $v\in\ker A_\theta$, then $Q(dg_\theta v,dg_\theta v)=\ip{A_\theta v}{v}=0$, hence $Q(dg_\theta v,\cdot)=0$. Every remaining term of $d^3F$ contains $Q(dg_\theta x,\cdot)$ for some $x\in\{u,v,w\}$, hence vanishes when $u,v,w\in\ker A_\theta$. Finally $\ker\nabla^2F(\theta)=\ker A_\theta$, which equals $T_\theta\Gamma$ at a clean point.
+\end{proof}
+
+\begin{lemma}\label{lem:spectral}
+Let $\theta\in\Gamma$ be clean, let $G$ be a smooth real function on an open interval $J$ containing the spectrum of $H_\theta$, and let $u\in T_\theta\Gamma$. The function $\theta'\mapsto\tr G(\nabla^2F(\theta'))$, defined near $\theta$, satisfies
+\[
+\partial_u\tr G(\nabla^2F)(\theta)=\ip{\nabla^3F(\theta)\big[G'(H_\theta)P_N\big]}{u}.
+\]
+\end{lemma}
+
+\begin{proof}
+For a $C^1$ family $B(t)$ of symmetric operators with spectrum in a compact subset of $J$, $\frac{d}{dt}\tr G(B(t))=\tr\big(G'(B(t))B'(t)\big)$. For polynomials $G$ this follows from the product rule and the cyclicity of the trace. In general, choose polynomials $G_k$ with $G_k\to G$ and $G_k'\to G'$ uniformly on the compact set; then $\tr G_k(B(t))$ and its derivatives converge uniformly. Apply this to $B(t)=\nabla^2F(\theta+tu)$, with $B'(0)=\nabla^3F(\theta)[u]$. Since $H_\theta$ vanishes on $T=T_\theta\Gamma$ (Lemma~\ref{lem:structure}) and preserves $N_\theta=T^\perp$, we have $G'(H_\theta)=G'(0)P_T+G'(H_\theta)P_N$. If $(t_k)$ is an orthonormal basis of $T$,
+\[
+\tr\big(G'(H_\theta)\nabla^3F(\theta)[u]\big)=G'(0)\sum_kd^3F(\theta)[u,t_k,t_k]+\tr\big(G'(H_\theta)P_N\,\nabla^3F(\theta)[u]\big).
+\]
+The sum vanishes by Lemma~\ref{lem:structure}, since $u,t_k\in T=\ker A_\theta$. The last term is $\ip{\nabla^3F(\theta)[G'(H_\theta)P_N]}{u}$ by definition. Here $G'(H_\theta)P_N$ is symmetric, since $H_\theta$ and $P_N$ commute.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\ref{it:jitter} By isotropy, $\E\big[\ip{\kappa_\theta(\zeta)}{v}\ip{\kappa_\theta(\zeta)}{w}\big]=4\,\E\big[Q(\zeta,d\varphi_\theta v)\,Q(\zeta,d\varphi_\theta w)\big]=4s\ip{A_\theta v}{w}$. So the kicks have covariance $4\eta^2s\,A_\theta=2\eta^2s\,H_\theta$, by Lemma~\ref{lem:structure}. By \eqref{eq:jitter}, $\delta_t$ is a linear image of the independent Gaussian vectors $\zeta_0,\dots,\zeta_{t-1}$, hence centered Gaussian, with
+\[
+C_{t+1}=(I-\eta H_\theta)\,C_t\,(I-\eta H_\theta)+2\eta^2s\,H_\theta,\qquad C_0=0 .
+\]
+All the operators involved are functions of $H_\theta$. On an eigenvector with eigenvalue $h$, the variance $c_t$ satisfies $c_{t+1}=(1-\eta h)^2c_t+2\eta^2sh$. For $h=0$, i.e.\ on $T_\theta\Gamma$, $c_t=0$. For $h>0$, the fixed point is
+\[
+c_\infty=\frac{2\eta^2sh}{1-(1-\eta h)^2}=\frac{\eta s}{1-\eta h/2},
+\]
+and $c_t-c_\infty=(1-\eta h)^{2t}(c_0-c_\infty)$. This gives the formula for $C_t$, and $C_t\to S_\eta$ because $|1-\eta h|<1$ for $0<h\le\|H_\theta\|$.
+
+\ref{it:drift} Since $\|A_\theta\|=\|H_\theta\|/2<1/\eta$, the operator $I-\eta A_{\theta'}$ is invertible with positive determinant for $\theta'$ near $\theta$, so $R_\eta$ is defined and smooth near $\theta$. Its series follows from $\log\det(I-\eta A)=\tr\log(I-\eta A)=-\sum_j\eta^j\tr(A^j)/j$, and $\tr A_{\theta'}=\frac12\ip{\nabla^2L}{K_{\theta'}}$. Let
+\[
+G(h)=-2s\log\big(1-\tfrac{\eta}{2}h\big),\qquad h<2/\eta,
+\]
+so that $G'(h)=\eta s/(1-\eta h/2)$ and $G'(H_\theta)P_N=S_\eta$. Shrinking $U$, the spectrum of $\nabla^2F(\theta')$ lies below $2/\eta$ for $\theta'\in U$. By Lemma~\ref{lem:spectral}, for $u\in T_\theta\Gamma$,
+\[
+\ip{\tfrac12\nabla^3F(\theta)[S_\eta]}{u}=\partial_u\big(\tfrac12\tr G(\nabla^2F)\big)(\theta).
+\]
+On $\Gamma\cap U$, Lemma~\ref{lem:structure} gives $\nabla^2F=2A$, hence $\frac12\tr G(\nabla^2F)=-s\log\det(I-\eta A)=R_\eta$. Since $u$ is tangent to $\Gamma$, the derivative along $u$ of a function on $U$ depends only on its restriction to $\Gamma\cap U$. So $\ip{\frac12\nabla^3F(\theta)[S_\eta]}{u}=\partial_uR_\eta(\theta)$ for all $u\in T_\theta\Gamma$, which is \eqref{eq:identity}.
+
+For \eqref{eq:averaged}, by \eqref{eq:kick} and the independence of $\delta$ and $\zeta_t$, $\E\big[\nabla(L_t\circ\varphi)(\theta+\delta)\,\big|\,\delta\big]=\nabla F(\theta+\delta)$. Since $F$ is a polynomial and $\nabla F(\theta)=0$,
+\[
+\nabla F(\theta+\delta)=\sum_{k\ge1}\frac{1}{k!}\,\nabla^{k+1}F(\theta)\big[\delta^{\otimes k}\big],
+\]
+a finite sum. The odd moments of the centered Gaussian $\delta$ vanish, $\E[\delta\otimes\delta]=S_\eta$, and $\E[\delta^{\otimes2j}]$ is a sum of $(2j-1)!!$ tensor products of $j$ copies of $S_\eta$. Hence
+\[
+\E\,\nabla F(\theta+\delta)=\tfrac12\nabla^3F(\theta)[S_\eta]+O\big(\|S_\eta\|^2\big),\qquad \|S_\eta\|\le\frac{\eta s}{1-\eta\|H_\theta\|/2}.
+\]
+Applying $P_T$ and \eqref{eq:identity} gives \eqref{eq:averaged}.
+\end{proof}
+
+\section{Remarks}
+
+\begin{remark}[Label noise]\label{rem:labels}
+Let $D=\{(x_i,y_i)\}_{i\le n}$ be a dataset with scalar outputs, and let $V$ be a space of functions containing an interpolant of $D$. The mean squared error $L(f)=\frac1n\sum_i(f(x_i)-y_i)^2$ has $Q(u)=\frac1n\sum_iu(x_i)^2$, $H=H_D$ is the interpolating subspace, and $\Gamma$ is the set of interpolating parameters. For label noise $\varepsilon_t\sim N(0,\sigma^2I_n)$, the noisy loss $\frac1n\sum_i(f(x_i)-y_i-\varepsilon_{t,i})^2$ equals $L(f-\zeta_t)$ up to an additive constant. Here $\zeta_t\in V$ is any vector whose values $(\zeta_t(x_i))_i$ are the orthogonal projection of $\varepsilon_t$ onto the image of the evaluation map $V\to\R^n$. Then $\E[Q(\zeta_t,a)Q(\zeta_t,b)]=\frac{\sigma^2}{n}Q(a,b)$, i.e.\ $s=\sigma^2/n$. With $J_\theta=(\partial_\theta f_\theta(x_i))_i$ we have $A_\theta=\frac1nJ_\theta^\top J_\theta$, so
+\[
+R_\eta=-\frac{\sigma^2}{n}\log\det\Big(I-\frac\eta nJ_\theta^\top J_\theta\Big)=\frac{\eta\sigma^2}{n^2}\sum_i\|\nabla_\theta f_\theta(x_i)\|^2+O(\eta^2).
+\]
+Since $H_\theta=\frac2nJ_\theta^\top J_\theta$, the first-order term is $\frac{\eta\sigma^2}{2n}\tr\nabla^2F$, the trace-of-Hessian regularizer of \cite{BGVV20,DML21,LWA22}.
+\end{remark}
+
+\begin{remark}[Noisy target]\label{rem:target}
+For $L(f)=\|f-f^*\|^2$, with a Euclidean structure on $V$, we have $Q=\|\cdot\|^2$ and $H=\{f^*\}$. The noise is a noisy target $f^*+\zeta_t$ with $\zeta_t$ isotropic, and $\Gamma=\varphi^{-1}(f^*)$ is a fiber of the parametrization. Moreover $A_\theta=d\varphi_\theta^*d\varphi_\theta$ and $R_\eta=-s\log\det(I-\eta\,d\varphi_\theta^*d\varphi_\theta)=\eta s\,\|d\varphi_\theta\|_{\mathrm{HS}}^2+O(\eta^2)$, whose first-order term is proportional to the energy density $\frac12\|d\varphi_\theta\|_{\mathrm{HS}}^2$ of $\varphi$ at $\theta$. A point $\theta$ of the fiber is clean if and only if the fiber is smooth at $\theta$ with tangent space $\ker d\varphi_\theta$. Since $\ker d\varphi_\theta$ is the Zariski tangent space of the scheme-theoretic fiber, this means that the scheme-theoretic fiber is smooth at $\theta$. Transversality would require $d\varphi_\theta$ to be surjective, which is possible only if $\dim\M=\dim V$.
+\end{remark}
+
+\begin{remark}[The noise model]\label{rem:noise}
+By \eqref{eq:kick}, the noise changes the expected loss only by the constant $s\rank Q$, so the regularization in Theorem~\ref{thm:main} is purely dynamical. It arises because the gradient in \eqref{eq:gd} is evaluated at $\theta_t$, which depends on the past noise but not on $\zeta_t$. Isotropy with respect to $Q$ is what matches the noise to the loss: it makes the covariance of the kicks proportional to the Hessian (Theorem~\ref{thm:main}\ref{it:jitter}), so that $S_\eta$ is a function of $H_\theta$ and Lemma~\ref{lem:spectral} applies. For a general Gaussian translation, with $\E[Q(\zeta,a)Q(\zeta,b)]=B(a,b)$, the kicks have covariance $4\eta^2$ times the pullback of $B$ by $d\varphi_\theta$. If $B$ is not proportional to $Q$, this is not a function of $H_\theta$, the stationary covariance solves a genuine Lyapunov equation, and the left-hand side of \eqref{eq:identity} need not be the gradient of a function of $\theta$.
+\end{remark}
+
+\begin{remark}[It\^o versus Stratonovich; heuristic]\label{rem:ito}
+Let $(e_k)$ be a $Q$-orthonormal basis of a complement of $H_0$, and $h_k=2Q(e_k,\varphi(\cdot))$. Then $\kappa_\theta(\zeta)=\sum_kQ(\zeta,e_k)\nabla h_k(\theta)$, where the $Q(\zeta,e_k)$ are independent $N(0,s)$. In the time $\tau=\eta t$, \eqref{eq:gd} is therefore the Euler scheme of the It\^o equation
+\[
+d\theta=-\nabla F\,d\tau+\sqrt{\eta s}\,\textstyle\sum_k\nabla h_k\,dB^k_\tau ,
+\]
+with $B$ a standard Brownian motion in $\R^{\rank Q}$. By Theorem~\ref{thm:main}, its averaged drift along $\Gamma$ is $-P_T\nabla R_\eta$. Since the noise fields $b_k=\sqrt{\eta s}\,\nabla h_k$ are gradients, the It\^o--Stratonovich correction is
+\[
+\tfrac12\sum_kDb_k\,b_k=\tfrac{\eta s}{4}\nabla\sum_k\|\nabla h_k\|^2=\eta s\,\nabla\tr A=\nabla R_\eta+O(\eta^2s),
+\]
+using $\sum_kQ(e_k,x)^2=Q(x)$. Hence, for the Stratonovich equation, which is the white-noise limit of gradient flows of $L_t\circ\varphi$ with noise smooth in time \cite{WZ65}, the averaged drift along $\Gamma$ vanishes to first order. The regularization is an It\^o effect. Along symmetry orbits the cancellation is exact: by the chain rule, every conserved quantity of the model is preserved along each path of a gradient flow of a time-dependent loss $L_t\circ\varphi$.
+\end{remark}
+
+\begin{remark}[General data losses]\label{rem:general}
+The proof uses three properties: the structure of $F$ along $\Gamma$ (Lemma~\ref{lem:structure}), the proportionality between the covariance of the kicks and $H_\theta$, and the fact that the mean of the noisy gradient is the gradient of the mean loss. It therefore extends to random losses $L_t=\ell(\cdot\,;\zeta_t)$ on $V$ that depend on $f$ only modulo a subspace $H_0$, such that $\bar L=\E_\zeta\ell(\cdot\,;\zeta)$ is minimized exactly on an affine subspace $H$ with direction $H_0$, with $\ker\nabla^2\bar L=H_0$ there, and
+\[
+\E_\zeta\big[d\ell(f_0;\zeta)[a]\;d\ell(f_0;\zeta)[b]\big]=c\,\nabla^2\bar L(f_0)[a,b]\qquad(f_0\in H,\ a,b\in V)
+\]
+for some $c>0$. With $\bar F=\bar L\circ\varphi$ in place of $F$, the covariance statements of \ref{it:jitter} and the identity \eqref{eq:identity} hold, with the same proofs, for $S_\eta=\frac{\eta c}{2}(I-\frac\eta2H_\theta)^{-1}P_N$ and $R_\eta=-\frac c2\log\det(I-\frac\eta2\nabla^2\bar F)$ on $\Gamma$. The averaged statement \eqref{eq:averaged} then holds under moment assumptions on $\delta$, which is no longer Gaussian. Theorem~\ref{thm:main} is the case $\ell(f;\zeta)=L(f-\zeta)$, with $c=2s$. Another example is a negative log-likelihood of the data, $\ell(f;y)=-\log p(y\mid f)$, with labels $y$ resampled from the model at $f_0$. Then $\bar L$ is minimized at $f_0$, $\nabla^2\bar L(f_0)$ is the Fisher information, and this equals the covariance of the score $d\ell(f_0;y)$ under the usual regularity conditions, so $c=1$. Matched noise is noise of exactly the kind that the loss models.
+\end{remark}
+
+\begin{remark}[Clean points]\label{rem:clean}
+Let $\Lambda\colon V\to\R^{\rank Q}$ be an affine surjection with $H=\Lambda^{-1}(0)$. Translating $H$ by $v$, i.e.\ replacing $L$ by $L(\cdot-v)$, replaces $\Lambda$ by $\Lambda(\cdot-v)$. For polynomial $\varphi$, the critical values of the polynomial map $\Lambda\circ\varphi$ form a semi-algebraic set of dimension less than $\rank Q$, by the semi-algebraic Sard theorem \cite{BCR98}. Hence, for all translates of $H$ outside a semi-algebraic family of lower dimension, every point of $\Gamma$ is transversal, hence clean, and Theorem~\ref{thm:main} applies on all of $\Gamma$. For data subspaces whose labels come from a target on a small submodel, the translate is special. The points of $\Gamma$ where $R_\eta$ tends to be small, e.g.\ subnetworks with inactive neurons, typically have $A_\theta$ of lower rank. They are not clean, and Theorem~\ref{thm:main} says nothing there.
+\end{remark}
+
+\begin{remark}[Scope]\label{rem:scope}
+Theorem~\ref{thm:main} concerns one point of $\Gamma$ and the stationary law of the linearized jitter. A statement about trajectories would say that, over about $(\eta^2s)^{-1}$ steps, the iterates of \eqref{eq:gd} stay near $\Gamma$ and their projection to $\Gamma$ follows the gradient flow of $R_\eta|_\Gamma$, in the rescaled time. This is the averaging principle of \cite{Kat91}, carried out for label noise in \cite{LWA22}; see also \cite{DML21}. It requires the jitter to equilibrate faster than the base point moves, and it holds on compact sets of clean points, where the smallest positive eigenvalue of $H_\theta$ is bounded below. Along symmetry orbits there is instead an exact statement about the iterates themselves. Suppose a group acts linearly on $\Theta$ with $\varphi(g\theta)=\varphi(\theta)$, and let $\xi$ be a self-adjoint element of its Lie algebra, with $\mu_\xi(\theta)=\frac12\ip{\xi\theta}{\theta}$. Every gradient of a loss composed with $\varphi$ is orthogonal to $\xi\theta$, and $\mu_\xi$ is quadratic, so one step of \eqref{eq:gd} changes $\mu_\xi$ by exactly $\frac{\eta^2}{2}\ip{\xi g}{g}$, where $g=\nabla(L_t\circ\varphi)(\theta_t)$. Hence, by \eqref{eq:kick},
+\[
+\E\big[\mu_\xi(\theta_{t+1})-\mu_\xi(\theta_t)\,\big|\,\theta_t\big]=\tfrac{\eta^2}{2}\ip{\xi\nabla F(\theta_t)}{\nabla F(\theta_t)}+2\eta^2s\,\tr\big(\xi A_{\theta_t}\big).
+\]
+At a point $\theta\in\Gamma$ the right-hand side equals $\eta^2s\tr(\xi H_\theta)$. This agrees with Theorem~\ref{thm:main}. Indeed, $d\varphi_{g\theta}=d\varphi_\theta\,g^{-1}$ gives $A_{g\theta}=g^{-*}A_\theta\,g^{-1}$, hence $\ip{\xi\theta}{\nabla R_\eta(\theta)}=-\eta s\tr(\xi H_\theta)+O(\eta^2s)$, so the averaged step $-\eta\nabla R_\eta$ changes $\mu_\xi$ by $\eta^2s\tr(\xi H_\theta)+O(\eta^3s)$. In continuous time and for one generator, this drift is the ``noise equilibrium'' of \cite{ZWLW24}.
+\end{remark}
+
+\begin{remark}[Numerical check]\label{rem:numerics}
+We checked Theorem~\ref{thm:main} on the shallow quadratic network $\varphi(a,w)=\sum_ja_j\,w_jw_j^\top\in V=\operatorname{Sym}^2(\R^d)$, with finite differences for $\nabla^3F$ and for $\nabla R_\eta$.
+\begin{itemize}[nosep]
+\item $d=4$, six neurons ($\dim\Theta=30$, $\dim V=10$), $L$ a random nonnegative quadratic polynomial whose zero set $H$ has codimension $5$, and $\theta$ random with $\varphi(\theta)\in H$. The covariance of the kicks equals $2sH_\theta$, and $S_\eta$ solves the stationarity equation, to machine precision. The identity \eqref{eq:identity} holds to relative error $3\cdot10^{-8}$, the accuracy of the finite differences, for $\eta\|H_\theta\|/2\in\{0.13,0.013\}$. With the first-order term $\eta s\tr A_\theta$ in place of $R_\eta$, the relative error is $1.1\cdot10^{-1}$ and $1.1\cdot10^{-2}$ respectively.
+\item $H=\{f^*\}$, $d=3$, four neurons: \eqref{eq:identity} holds to relative error $3\cdot10^{-8}$.
+\item The mean squared error with $d=4$, six neurons and $n=6$ data points: \eqref{eq:identity} holds to relative error $2\cdot10^{-8}$.
+\item Trajectories ($d=3$, four neurons, $n=30$, so that $\Gamma$ is the fiber of $f^*=(e_1\cdot x)^2$). Over $9\cdot10^5$ steps of \eqref{eq:gd} with $\eta=2\cdot10^{-3}$ and label noise of variance $1$, the quantity $\frac2n\sum_i\|\nabla_\theta f_\theta(x_i)\|^2$, which equals $\tr\nabla^2F$ on $\Gamma$, decreases from $109.6$ to $76.9$. With Heun's scheme, a Stratonovich discretization using the same noise in both stages, it stays near its initial value ($109.4$ at the end; Remark~\ref{rem:ito}).
+\end{itemize}
+\end{remark}
+
+\begin{thebibliography}{99}\small
+
+\bibitem{BGVV20} G.~Blanc, N.~Gupta, G.~Valiant, P.~Valiant. Implicit regularization for deep neural networks driven by an Ornstein--Uhlenbeck like process. Conference on Learning Theory (COLT), 2020. arXiv:1904.09080.
+
+\bibitem{BCR98} J.~Bochnak, M.~Coste, M.-F.~Roy. \emph{Real Algebraic Geometry}. Springer, 1998.
+
+\bibitem{DML21} A.~Damian, T.~Ma, J.~D.~Lee. Label noise SGD provably prefers flat global minimizers. Advances in Neural Information Processing Systems (NeurIPS), 2021. arXiv:2106.06530.
+
+\bibitem{JGH18} A.~Jacot, F.~Gabriel, C.~Hongler. Neural tangent kernel: convergence and generalization in neural networks. Advances in Neural Information Processing Systems (NeurIPS), 2018. arXiv:1806.07572.
+
+\bibitem{Kat91} G.~S.~Katzenberger. Solutions of a stochastic differential equation forced onto a manifold by a large drift. Annals of Probability 19(4), 1587--1628, 1991.
+
+\bibitem{LWA22} Z.~Li, T.~Wang, S.~Arora. What happens after SGD reaches zero loss? A mathematical framework. International Conference on Learning Representations (ICLR), 2022. arXiv:2110.06914.
+
+\bibitem{WZ65} E.~Wong, M.~Zakai. On the convergence of ordinary integrals to stochastic integrals. Annals of Mathematical Statistics 36(5), 1560--1564, 1965.
+
+\bibitem{ZWLW24} L.~Ziyin, M.~Wang, H.~Li, L.~Wu. Parameter symmetry and noise equilibrium of stochastic gradient descent. Preprint, 2024. arXiv:2402.07193.
+
+\end{thebibliography}
+
+\end{document}
