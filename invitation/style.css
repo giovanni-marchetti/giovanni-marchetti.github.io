@@ -1,0 +1,1049 @@
+/* ==========================================================================
+   Serena & Giovanni · wedding invitation
+   Colours are sampled from background.png (sage greens, butter yellows)
+   and from the lettering in with_text.png (terracotta, gold, olive).
+   ========================================================================== */
+
+@font-face {
+  font-family: "Meow Script";
+  src: url("assets/fonts/meow-script-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Josefin Sans";
+  src: url("assets/fonts/josefin-sans-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --green-900: #2c3a1f;
+  --green-800: #3d5030;
+  --green-700: #5f7b46;
+  --green-600: #7f9458;
+  --green-500: #91a264;
+  --green-300: #bfc081;
+  --butter-300: #f3d997;
+  --butter-200: #fce19f;
+  --butter-100: #fee6a8;
+  --paper: #fef6e0;
+  --terracotta: #c15116;
+  --terracotta-dark: #a8440d;
+  --gold: #dc9105;
+  --gold-deep: #b27300;
+  --olive: #756005;
+  --rule: rgba(117, 96, 5, 0.26);
+
+  /* The page around the card: one flat colour. */
+  --bg: #5f7b46;
+  --on-bg: #fffbe8;
+
+  --font-script: "Meow Script", "Snell Roundhand", "Apple Chancery", cursive;
+  --font-sans: "Josefin Sans", "Avenir Next", "Century Gothic", "Segoe UI", system-ui, sans-serif;
+
+  /* The card keeps the 5:7 shape of the artwork and fills as much of the
+     screen as it can: the width on a phone, the height on a computer (less a
+     small margin and the "tap to open" line underneath). Everything else is
+     sized from the card, so the invitation looks the same at any size. */
+  --vh: 1vh;
+  --card-fit: max(min(92vw, 300px), min(92vw, calc((var(--vh) * 100 - 48px) * 0.677), 760px));
+  --card-w: var(--card-fit);
+  --card-h: calc(var(--card-w) * 1.4);
+  --frame: calc(var(--card-w) * 0.03);
+  --arch-w: calc(var(--card-w) - 2 * var(--frame));
+  --gutter: calc(var(--card-w) * 0.07);
+
+  /* Two text sizes do most of the work: running text, and ONE size for
+     everything written in capitals. The capitals match the arched "You're
+     invited", which is 8 units tall in a drawing 200 units wide that spans
+     the arch. */
+  --text: max(16px, calc(var(--card-w) * 0.047));
+  --caps-size: calc(var(--arch-w) * 8 / 200);
+
+  /* Room under the closed card for the "tap to open" line: a gap as tall as
+     the capitals, then the line itself. (The 0.677 above is what is left for
+     the card's width once its height and this line share the screen.) */
+  --hint-h: calc(var(--caps-size) * 2);
+  --pad-y: max(20px, calc((var(--vh) * 100 - var(--card-h) - var(--hint-h)) / 2));
+}
+
+@supports (height: 1svh) {
+  :root { --vh: 1svh; }
+}
+
+/* An even pixel width lets the two cover flaps meet without a hairline. */
+@supports (width: round(down, 1px, 2px)) {
+  :root {
+    --card-w: round(down, var(--card-fit), 2px);
+    --card-h: round(calc(var(--card-w) * 1.4), 1px);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  background: var(--bg);
+  font-size: var(--text); /* so 1rem is the size of the running text */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: calc(var(--vh) * 100);
+  /* The page colour is painted here as well as on <html>, so that the dimming
+     behind the reply box and the scrollbar strip beside it stay one colour. */
+  background: var(--bg);
+  isolation: isolate;
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  color: var(--green-900);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[hidden] { display: none !important; }
+
+/* --------------------------------------------------------------------------
+   Stage and card
+   -------------------------------------------------------------------------- */
+
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: calc(var(--vh) * 100);
+  padding: var(--pad-y) 0;
+  overflow-x: clip;
+}
+
+.card {
+  position: relative;
+  width: var(--card-w);
+}
+
+/* Warm light behind the card: unseen at rest, it blooms while the doors open. */
+.card::before {
+  content: "";
+  position: absolute;
+  left: -14%; right: -14%;
+  top: calc(var(--card-h) * -0.08);
+  height: calc(var(--card-h) * 1.16);
+  z-index: -1;
+  border-radius: 50%;
+  /* Several stops, so that the light thins out softly and has no visible rim. */
+  background: radial-gradient(closest-side,
+    rgba(255, 240, 180, 0.95) 0%, rgba(255, 240, 180, 0.55) 45%, rgba(255, 240, 180, 0.22) 70%,
+    rgba(255, 240, 180, 0.06) 88%, rgba(255, 240, 180, 0) 100%);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.6s ease, transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+
+.card[data-state="ajar"]::before { opacity: 0.9; transform: scale(1); }
+.card[data-state="opening"]::before { opacity: 1; transform: scale(1.22); }
+.card[data-state="open"]::before { opacity: 0; transform: scale(1.3); transition: opacity 1.6s ease, transform 1.6s ease; }
+
+/* --------------------------------------------------------------------------
+   Cover: two flaps that swing open like doors
+   -------------------------------------------------------------------------- */
+
+.cover {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%;
+  height: var(--card-h);
+  z-index: 2;
+  perspective: calc(var(--card-w) * 4.2);
+  perspective-origin: 50% 46%;
+}
+
+.no-js .cover,
+.no-js .hint,
+.no-js #rsvp-open,
+.card[data-state="open"] .cover { display: none; }
+
+/* The light waiting behind the doors. */
+.cover__light {
+  position: absolute;
+  inset: 1px;
+  border-radius: 4px;
+  background: radial-gradient(ellipse 75% 60% at 50% 42%, #fffdf0 0%, #fff0b8 45%, #f6d683 100%);
+  transition: opacity 0.8s ease 0.15s;
+}
+
+.card[data-state="opening"] .cover__light { opacity: 0; }
+
+.flap {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: calc(50% + 0.5px);
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.45, 0, 0.25, 1);
+  will-change: transform;
+}
+
+.flap--left { left: 0; transform-origin: 0 50%; }
+.flap--right { right: 0; transform-origin: 100% 50%; }
+
+.flap__front,
+.flap__back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transition: opacity 0.4s linear;
+}
+
+.flap--left .flap__front, .flap--left .flap__back { border-radius: 4px 0 0 4px; }
+.flap--right .flap__front, .flap--right .flap__back { border-radius: 0 4px 4px 0; }
+
+/* Inside lining of the flaps, seen once they swing past 90 degrees. */
+.flap__back {
+  transform: rotateY(180deg);
+  background: linear-gradient(90deg, #8a9d60, #71894f);
+}
+
+.flap--right .flap__back { background: linear-gradient(270deg, #8a9d60, #71894f); }
+
+/* Both flaps carry the whole artwork; each one shows its own half. */
+.art {
+  position: absolute;
+  top: 0;
+  width: var(--card-w);
+  height: 100%;
+  background: #c9c88a url("assets/cover.webp") center / 100% 100% no-repeat;
+}
+
+.flap--left .art { left: 0; }
+.flap--right .art { right: 0; }
+
+.art__names {
+  position: absolute;
+  left: 0; right: 0;
+  top: 23.5%;
+  margin: 0;
+  transform: translateY(-50%);
+  font-family: var(--font-script);
+  font-size: calc(var(--card-w) * 0.142);
+  font-weight: 400;
+  line-height: 1.04;
+  text-align: center;
+  color: var(--terracotta);
+  -webkit-text-stroke: 0.016em currentColor;
+  text-shadow: 0 0 0.14em rgba(255, 242, 196, 0.9), 0 0 0.5em rgba(255, 236, 170, 0.65);
+}
+
+.amp { color: var(--gold); }
+
+/* Shading on the flaps: a faint seam when closed, deeper shade as they turn. */
+.flap__front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.flap--left .flap__front::after { background: linear-gradient(90deg, rgba(34, 48, 20, 0.5), rgba(34, 48, 20, 0.12)); }
+.flap--right .flap__front::after { background: linear-gradient(270deg, rgba(34, 48, 20, 0.5), rgba(34, 48, 20, 0.12)); }
+
+.flap--left .flap__front { box-shadow: inset -1px 0 0 rgba(44, 58, 31, 0.16); }
+.flap--right .flap__front { box-shadow: inset 1px 0 0 rgba(255, 250, 225, 0.28); }
+
+/* Closed: a little peek now and then (and on hover) hints that it opens. */
+.card.is-peeking .flap--left { transform: rotateY(-13deg); }
+.card.is-peeking .flap--right { transform: rotateY(13deg); }
+
+@media (hover: hover) and (pointer: fine) {
+  .card[data-state="closed"] .cover:hover .flap--left { transform: rotateY(-17deg); }
+  .card[data-state="closed"] .cover:hover .flap--right { transform: rotateY(17deg); }
+}
+
+/* Opening, step 1: the doors crack open and the light leaks out. */
+.card[data-state="ajar"] .flap { transition: transform 0.4s cubic-bezier(0.3, 0, 0.3, 1); }
+.card[data-state="ajar"] .flap--left { transform: rotateY(-19deg); }
+.card[data-state="ajar"] .flap--right { transform: rotateY(19deg); }
+
+/* Opening, step 2: they swing wide and fade away. */
+.card[data-state="opening"] .flap { transition: transform 1.3s cubic-bezier(0.62, 0, 0.22, 1); }
+.card[data-state="opening"] .flap--left { transform: rotateY(-126deg); }
+.card[data-state="opening"] .flap--right { transform: rotateY(126deg); }
+.card[data-state="opening"] .flap__front::after { opacity: 1; }
+.card[data-state="opening"] .flap__front,
+.card[data-state="opening"] .flap__back { opacity: 0; transition-delay: 0.9s; }
+
+.cover__button {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  margin: 0; padding: 0; border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cover__button:focus-visible { outline: 3px solid #fff8dc; outline-offset: 5px; }
+.card:not([data-state="closed"]) .cover__button { pointer-events: none; }
+
+.hint {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(var(--pad-y) + var(--card-h) + var(--caps-size));
+  margin: 0;
+  text-align: center;
+  font-size: var(--caps-size);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-transform: uppercase;
+  color: var(--on-bg);
+  transition: opacity 0.35s ease;
+  animation: hint 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.hint__mouse { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .hint__touch { display: none; }
+  .hint__mouse { display: inline; }
+}
+
+.card:not([data-state="closed"]) ~ .hint { opacity: 0; animation: none; }
+
+@keyframes hint {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(0.3em); }
+}
+
+/* Specks of light that drift out when the doors open (added by script.js). */
+.motes {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%;
+  height: var(--card-h);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.mote {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe2 0%, rgba(255, 226, 130, 0.95) 45%, rgba(255, 214, 110, 0) 72%);
+  opacity: 0;
+  animation: mote var(--t) cubic-bezier(0.15, 0.6, 0.3, 1) var(--d) forwards;
+}
+
+@keyframes mote {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.3); }
+  12% { opacity: 1; }
+  60% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(var(--x), var(--y), 0) scale(1); }
+}
+
+/* --------------------------------------------------------------------------
+   Inside: a sage frame around an arch of warm paper
+   -------------------------------------------------------------------------- */
+
+.sheet {
+  position: relative;
+  height: var(--card-h);
+  overflow: hidden;
+  padding: var(--frame);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #899c5f 0%, #7a9054 55%, #6d8750 100%);
+  box-shadow:
+    0 30px 50px -22px rgba(44, 58, 31, 0.6),
+    0 10px 18px -8px rgba(44, 58, 31, 0.3);
+}
+
+.sheet.is-free,
+.no-js .sheet {
+  height: auto;
+  min-height: var(--card-h);
+  overflow: visible;
+}
+
+.js .card[data-state="closed"] .arch { visibility: hidden; }
+
+.arch {
+  position: relative;
+  min-height: 100%;
+  padding: 0 var(--gutter);
+  overflow: hidden;
+  border-radius: calc(var(--arch-w) / 2) calc(var(--arch-w) / 2) 3px 3px;
+  background:
+    radial-gradient(ellipse 95% calc(var(--arch-w) * 0.62) at 50% 0, var(--butter-200) 0%, rgba(252, 225, 159, 0) 100%),
+    var(--paper);
+  box-shadow: 0 0 0 1.5px rgba(254, 240, 200, 0.5), 0 2px 10px rgba(44, 58, 31, 0.25);
+  text-align: center;
+}
+
+/* Content rises in, one piece after another, once the doors swing open. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.js .card[data-state="opening"] .reveal,
+.js .card[data-state="open"] .reveal {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.8s ease calc(var(--i, 0) * 110ms + 480ms),
+    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 110ms + 480ms);
+}
+
+/* ---- Header ---- */
+
+.hero {
+  position: relative;
+  padding-top: calc(var(--arch-w) * 0.165);
+}
+
+.hero__arc {
+  position: absolute;
+  top: 0;
+  left: calc(var(--gutter) * -1);
+  width: var(--arch-w);
+  height: calc(var(--arch-w) / 2);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hero__arc text {
+  font-family: var(--font-sans);
+  font-size: 8px; /* in drawing units; on screen this equals --caps-size */
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  fill: var(--olive);
+}
+
+.sun {
+  display: block;
+  width: calc(var(--arch-w) * 0.13);
+  margin: 0 auto;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.eyebrow {
+  margin: 0.75em 0 0;
+  font-size: var(--caps-size);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+  color: var(--olive);
+}
+
+.names {
+  margin: 0.12em 0 0;
+  font-family: var(--font-script);
+  font-size: calc(var(--arch-w) * 0.158);
+  font-weight: 400;
+  line-height: 1.02;
+  color: var(--terracotta);
+  -webkit-text-stroke: 0.016em currentColor;
+  outline: none;
+}
+
+.names__line { display: block; }
+
+.lede {
+  max-width: 24em;
+  margin: 1.1em auto 0;
+  color: var(--green-800);
+}
+
+/* ---- Date, time, place ---- */
+
+.facts {
+  display: grid;
+  gap: 0.95em;
+  margin: 1.5em 0 0;
+  padding: 1.25em 0 1.1em;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.fact dt {
+  font-size: var(--caps-size);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+  color: var(--olive);
+}
+
+.fact dd {
+  margin: 0.1em 0 0;
+  font-size: 1.2em;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+.fact dd span { white-space: nowrap; }
+
+.fact a {
+  color: var(--terracotta-dark);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.fact a:hover { text-decoration-thickness: 2px; }
+.fact a:focus-visible { outline: 3px solid var(--green-700); outline-offset: 3px; }
+
+/* ---- Buttons ---- */
+
+.btn {
+  display: inline-block;
+  margin: 0;
+  padding: 1.2em 1.5em 1em;
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: var(--caps-size);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.15em;
+  text-indent: 0.15em;
+  text-transform: uppercase;
+  color: #fff8e4;
+  background: var(--terracotta-dark);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:hover { background: #b84c10; }
+.btn:active { background: #8f3a0b; }
+.btn:focus-visible { outline: 3px solid var(--green-700); outline-offset: 3px; }
+.btn[disabled] { opacity: 0.65; cursor: progress; }
+.btn--block { display: block; width: 100%; }
+
+.rsvp-cta { margin: 1.9em 0 0; }
+
+.rsvp-cta__status {
+  margin: 1.2em auto 0;
+  max-width: 22em;
+  font-size: 0.9em;
+  color: var(--green-800);
+}
+
+/* ---- Collapsible sections ---- */
+
+.folds {
+  margin: 2.3em 0 0;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+}
+
+.fold { border-bottom: 1px solid var(--rule); }
+
+.fold__title { margin: 0; font: inherit; }
+
+.fold__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8em;
+  width: 100%;
+  margin: 0;
+  padding: 1.5em 0.15em 1.3em;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--caps-size);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--green-800);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fold__toggle:focus-visible { outline: 3px solid var(--green-700); outline-offset: 2px; }
+
+.fold__icon {
+  position: relative;
+  flex: none;
+  width: 1.65em;
+  height: 1.65em;
+  width: round(1.65em, 1px); /* whole pixels keep the circle perfectly round */
+  height: round(1.65em, 1px);
+  margin: -0.5em 0 -0.3em;
+  border: 1.5px solid var(--gold-deep);
+  border-radius: 50%;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s ease;
+}
+
+.fold__icon::before,
+.fold__icon::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 46%;
+  height: 1.5px;
+  margin: -0.75px 0 0 -23%;
+  background: var(--gold-deep);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s ease;
+}
+
+.fold__icon::after { transform: rotate(90deg); }
+
+.fold.is-open .fold__icon { transform: rotate(180deg); background: var(--gold-deep); }
+.fold.is-open .fold__icon::before,
+.fold.is-open .fold__icon::after { background: var(--paper); }
+.fold.is-open .fold__icon::after { transform: rotate(0deg); }
+
+.fold__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.fold__inner {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear 0.5s;
+}
+
+.fold__body {
+  padding: 0.1em 0.1em 1.15em;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.3s ease, transform 0.45s ease;
+}
+
+.fold.is-open .fold__panel,
+.no-js .fold__panel { grid-template-rows: 1fr; }
+
+.fold.is-open .fold__inner,
+.no-js .fold__inner { visibility: visible; transition-delay: 0s; }
+
+.fold.is-open .fold__body,
+.no-js .fold__body { opacity: 1; transform: none; transition-delay: 0.12s; }
+
+.no-js .fold__icon { display: none; }
+
+.fold__body p { margin: 0 0 0.7em; }
+.fold__body > :last-child { margin-bottom: 0; }
+
+/* A photo shaped like the card: an arch with a thin gold line around it.
+   The picture is 4:3, so 50% of its width equals 66.667% of its height, and
+   the top is a true half circle. The colours are toned in the file itself. */
+.photo {
+  display: block;
+  width: calc(100% - 0.5em - 3px);
+  height: auto;
+  margin: 1.3em auto 1.25em;
+  border-radius: 50% 50% 3px 3px / 66.667% 66.667% 3px 3px;
+  box-shadow: 0 0 0 0.25em var(--paper), 0 0 0 calc(0.25em + 1.5px) var(--gold-deep);
+}
+
+/* The plan, as a little timeline. */
+.plan {
+  margin: 0.2em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan li {
+  position: relative;
+  padding: 0 0 1em 1.5em;
+}
+
+.plan li:last-child { padding-bottom: 0; }
+
+.plan li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0.42em;
+  width: 0.56em; height: 0.56em;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.plan li::after {
+  content: "";
+  position: absolute;
+  left: calc(0.28em - 0.75px);
+  top: 1.3em; bottom: -0.2em;
+  width: 1.5px;
+  background: var(--rule);
+}
+
+.plan li:last-child::after { display: none; }
+
+.plan strong {
+  display: block;
+  font-size: var(--caps-size);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--olive);
+}
+
+.plan time {
+  margin-right: 0.45em;
+  letter-spacing: 0.08em;
+  color: var(--terracotta-dark);
+}
+
+/* Bank details. */
+.bank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 0.7em;
+  padding: 0.8em 0.9em 0.7em;
+  border: 1.5px dashed rgba(117, 96, 5, 0.45);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.bank__label {
+  font-size: var(--caps-size);
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--olive);
+}
+
+.bank__code {
+  flex: 1 1 auto;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: var(--caps-size);
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.bank__copy {
+  margin: 0;
+  padding: 0.5em 0.9em 0.35em;
+  border: 1.5px solid var(--green-700);
+  border-radius: 999px;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--caps-size);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  text-transform: uppercase;
+  color: var(--green-800);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.bank__copy:hover,
+.bank__copy.is-done { background: var(--green-700); color: #fff8e4; }
+.bank__copy:focus-visible { outline: 3px solid var(--terracotta); outline-offset: 2px; }
+
+/* ---- Footer: the hills from the artwork ---- */
+
+.hills {
+  margin: 2em calc(var(--gutter) * -1) 0;
+}
+
+.hills::after {
+  content: "";
+  display: block;
+  aspect-ratio: 1060 / 380;
+  background: url("assets/cover.webp") 50% 100% / 100% auto no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 4%, #000 62%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 4%, #000 62%);
+}
+
+/* --------------------------------------------------------------------------
+   RSVP dialog
+   -------------------------------------------------------------------------- */
+
+.rsvp {
+  width: min(21.3rem, calc(100vw - 2rem)); /* about as wide as the card */
+  max-width: none;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--green-900);
+  background:
+    radial-gradient(ellipse 100% 11rem at 50% 0, var(--butter-200) 0%, rgba(252, 225, 159, 0) 100%),
+    var(--paper);
+  box-shadow: 0 0 0 5px rgba(127, 148, 88, 0.9), 0 30px 60px -20px rgba(28, 38, 18, 0.8);
+  text-align: center;
+}
+
+/* Fallback for browsers without <dialog>.showModal() */
+.rsvp.is-polyfilled[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+
+.rsvp::backdrop {
+  background: rgba(44, 58, 31, 0.6);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.rsvp[open] { animation: dialog-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+.rsvp[open]::backdrop { animation: fade-in 0.3s ease; }
+.rsvp.is-closing { animation: dialog-out 0.18s ease forwards; }
+.rsvp.is-closing::backdrop { animation: fade-out 0.18s ease forwards; }
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(22px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes dialog-out {
+  to { opacity: 0; transform: translateY(12px) scale(0.98); }
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* While the box is open the page is dimmed. The strip kept free for the
+   scrollbar is not, so it gets the dimmed colour directly (--bg under 60%
+   of the dimming colour). */
+html.has-dialog { overflow: hidden; background: #40542f; }
+
+.rsvp__panel {
+  position: relative;
+  padding: 1.25rem 1.4rem 1.5rem;
+}
+
+.rsvp__close {
+  position: absolute;
+  top: 0.4rem; right: 0.4rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem; height: 2.5rem;
+  margin: 0; padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--green-800);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.3s ease;
+}
+
+.rsvp__close svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.rsvp__close:hover { background: rgba(127, 148, 88, 0.25); transform: rotate(90deg); }
+.rsvp__close:focus-visible { outline: 3px solid var(--green-700); outline-offset: 1px; }
+
+.rsvp__form { text-align: left; outline: none; }
+
+.field {
+  min-width: 0;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The first label shares its row with the close button. */
+.rsvp__form > .field:first-child { margin-top: 0; }
+
+.field > label,
+.field > legend {
+  display: block;
+  padding: 0;
+  margin: 0 0 0.45rem;
+  font-size: var(--caps-size);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--olive);
+}
+
+.field input[type="text"],
+.field textarea {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.8rem 0.9rem 0.62rem;
+  border: 1.5px solid rgba(117, 96, 5, 0.4);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.62);
+  font-family: var(--font-sans);
+  font-size: 1.08rem;
+  line-height: 1.35;
+  color: var(--green-900);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field textarea { min-height: 4.4rem; resize: vertical; }
+.field ::placeholder { color: #6b7355; opacity: 1; }
+
+.field input[type="text"]:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--green-700);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(127, 148, 88, 0.35);
+}
+
+.field [aria-invalid="true"] { border-color: var(--terracotta); }
+
+.field__error,
+.form-error {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: #9a3a08;
+}
+
+.form-error {
+  margin-top: 1.1rem;
+  padding: 0.7rem 0.9rem 0.55rem;
+  border-radius: 12px;
+  background: rgba(193, 81, 22, 0.12);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.choice { position: relative; display: block; }
+
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice span {
+  display: block;
+  padding: 0.95rem 0.2rem 0.75rem;
+  border: 1.5px solid rgba(117, 96, 5, 0.4);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.5);
+  font-size: var(--caps-size);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--green-800);
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.choice input:hover + span { border-color: var(--green-700); }
+
+.choice input:checked + span {
+  border-color: #4d6839;
+  background: #4d6839;
+  color: #fff8e4;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 14px -10px rgba(44, 58, 31, 0.9);
+}
+
+.choice input:focus-visible + span { outline: 3px solid var(--terracotta); outline-offset: 2px; }
+
+.hp {
+  position: absolute;
+  left: -200vw;
+  width: 1px; height: 1px;
+  overflow: hidden;
+}
+
+.rsvp__form .btn { margin-top: 1.35rem; }
+
+.rsvp__done { padding: 1.95rem 0 0.3rem; outline: none; }
+.rsvp__done p { margin: 0; font-size: 1.2rem; font-weight: 500; line-height: 1.35; text-wrap: balance; }
+.rsvp__done .btn { margin-top: 1.6rem; }
+
+/* Confetti for a "yes" (added by script.js). */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  left: var(--l);
+  top: -4vh;
+  width: var(--w);
+  height: var(--h);
+  border-radius: var(--r);
+  background: var(--c);
+  opacity: 0;
+  animation: confetti var(--t) cubic-bezier(0.25, 0.5, 0.5, 1) var(--d) forwards;
+}
+
+@keyframes confetti {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--x), 108vh, 0) rotate(var(--a)); }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion: no swinging doors, just a gentle fade
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .flap, .card.is-peeking .flap, .card[data-state] .cover .flap {
+    transform: none !important;
+    transition: none !important;
+  }
+  .cover { transition: opacity 0.5s ease; }
+  .card[data-state="opening"] .cover { opacity: 0; }
+  .cover__light { transition: none; }
+  .hint { animation: none !important; }
+  .js .reveal { transform: none; }
+  .js .card[data-state="opening"] .reveal,
+  .js .card[data-state="open"] .reveal { transition: opacity 0.5s ease; }
+  .fold__panel, .fold__body, .fold__icon, .fold__icon::before, .fold__icon::after { transition-duration: 0.01s; }
+  .fold__inner { transition-delay: 0s; }
+  .rsvp[open], .rsvp[open]::backdrop, .rsvp.is-closing, .rsvp.is-closing::backdrop { animation-duration: 0.01s; }
+  .btn, .choice span { transition: none; }
+}
