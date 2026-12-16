@@ -750,6 +750,7 @@ body {
   font-size: var(--caps-size);
   letter-spacing: 0.04em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .bank__copy {

@@ -10,6 +10,15 @@
      ------------------------------------------------------------------------ */
   const RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzhqvHEZwAY2RDvFh_qplZHk_FJyKgFR-QSlXFImqp8irA_uWrlSBN9Kq3o9hhS6o8F/exec';
 
+  /* ------------------------------------------------------------------------
+     BANK DETAILS
+     The IBAN, encrypted. Do not type the IBAN itself here: anyone can read
+     this file. Run backend/lock_iban.py instead. It fills in this line and
+     prints the link for guests, which has the key at the end.
+     (README.md, "Bank details", explains how it works.)
+     ------------------------------------------------------------------------ */
+  const LOCKED_IBAN = '';
+
   const root = document.documentElement;
   const card = document.getElementById('card');
   const sheet = document.getElementById('sheet');
@@ -126,11 +135,57 @@
   });
 
   /* ------------------------------------------------------------------------
-     "Copy" button for the bank details
+     Bank details: shown only when the link ends with the key (…/#key)
      ------------------------------------------------------------------------ */
 
-  const iban = document.getElementById('iban');
-  const copyButton = document.getElementById('iban-copy');
+  const unlockedGifts = document.getElementById('gifts-unlocked');
+
+  function fromHex(hex) {
+    return Uint8Array.from(hex.match(/../g), (pair) => parseInt(pair, 16));
+  }
+
+  async function unlockIban() {
+    const key = location.hash.match(/[0-9a-f]{32}/i);
+    if (!key || !LOCKED_IBAN) return;
+    try {
+      const locked = fromHex(LOCKED_IBAN);
+      const aes = await crypto.subtle.importKey('raw', fromHex(key[0]), 'AES-GCM', false, ['decrypt']);
+      const iban = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: locked.slice(0, 12) }, aes, locked.slice(12));
+      showIban(new TextDecoder().decode(iban));
+    } catch (error) {
+      // Not the right key: the page keeps saying "just ask us".
+    }
+  }
+
+  function showIban(text) {
+    if (!unlockedGifts.isConnected) return; // already shown
+    unlockedGifts.replaceWith(unlockedGifts.content);
+    document.getElementById('gifts-locked').remove();
+
+    const iban = document.getElementById('iban');
+    const copyButton = document.getElementById('iban-copy');
+    iban.textContent = text;
+
+    copyButton.addEventListener('click', async () => {
+      let copied = false;
+      try {
+        // Without the spaces, which some banks' forms do not accept.
+        await navigator.clipboard.writeText(text.replace(/\s/g, ''));
+        copied = true;
+      } catch (error) {
+        // Older browsers: select the text and try the old copy command. If even
+        // that fails, the text stays selected, ready to be copied by hand.
+        selectText(iban);
+        try { copied = document.execCommand('copy'); } catch (ignored) { copied = false; }
+      }
+      copyButton.textContent = copied ? 'Copied!' : 'Selected';
+      copyButton.classList.add('is-done');
+      setTimeout(() => {
+        copyButton.textContent = 'Copy';
+        copyButton.classList.remove('is-done');
+      }, 2200);
+    });
+  }
 
   function selectText(element) {
     const range = document.createRange();
@@ -140,25 +195,8 @@
     selection.addRange(range);
   }
 
-  copyButton.hidden = false;
-  copyButton.addEventListener('click', async () => {
-    let copied = false;
-    try {
-      await navigator.clipboard.writeText(iban.textContent.trim());
-      copied = true;
-    } catch (error) {
-      // Older browsers: select the text and try the old copy command. If even
-      // that fails, the text stays selected, ready to be copied by hand.
-      selectText(iban);
-      try { copied = document.execCommand('copy'); } catch (ignored) { copied = false; }
-    }
-    copyButton.textContent = copied ? 'Copied!' : 'Selected';
-    copyButton.classList.add('is-done');
-    setTimeout(() => {
-      copyButton.textContent = 'Copy';
-      copyButton.classList.remove('is-done');
-    }, 2200);
-  });
+  unlockIban();
+  window.addEventListener('hashchange', unlockIban);
 
   /* ------------------------------------------------------------------------
      RSVP

@@ -11,6 +11,7 @@ It is plain HTML, CSS and JavaScript, with no build step, so it can be hosted as
 | `script.js` | Opening the card, the sections, the RSVP form |
 | `assets/` | The cover image, the villa photo and the two fonts |
 | `backend/Code.gs` | The small script that saves replies to a Google Sheet |
+| `backend/lock_iban.py` | Encrypts the IBAN and prints the link to send to guests |
 
 ## Preview it on your computer
 
@@ -26,7 +27,7 @@ Then open <http://localhost:8000>.
 Everything guests read is in `index.html`. The two things most likely to change:
 
 - **Address**: search for `Via dei Metelli`. It is written in two pieces so that, on a narrow phone, it breaks after the street and never in the middle of it.
-- **Bank details**: still a placeholder. Search for `DUMMY CODE` (labelled IBAN; change the label next to it if you mean something else).
+- **Bank details**: do not write the IBAN in any of these files, because anyone can read them. See "Bank details" below.
 
 ## Change the look
 
@@ -66,6 +67,26 @@ Good to know:
 - If you edit the script later, publish the change with **Deploy > Manage deployments > edit (pencil) > Version: New version > Deploy**. The URL stays the same.
 - To check that the web app is running, open its URL in a browser. You should see a short `"ok": true` message.
 
+## Bank details
+
+The page only contains an encrypted IBAN. The key to read it is at the end of the link that you send to guests, after the `#`. Guests who open that link see the IBAN. Anyone who opens the page without the key sees "just ask us for our bank details", and the page and the repository show only scrambled text.
+
+To set the IBAN, run this from this folder, on your own computer:
+
+```
+python3 backend/lock_iban.py
+```
+
+It asks for the IBAN, checks it for typos, writes the encrypted version into `script.js` and prints the link for guests. Until you do this, everyone sees the "just ask us" text.
+
+Good to know:
+
+- **Keep a copy of the link**, for example in a chat with yourself, but never in this folder. If you lose it, run the command again. That makes a new link, and the links you sent before stop showing the IBAN (they still open the invitation).
+- **Send the link only to guests.** Anyone they forward it to can see the IBAN too. For public posts, use the address without the key.
+- To change the IBAN later, run the command again and paste the link that guests already have when it asks. Their link keeps working.
+- To try it before it is online, add the `#` and the key to the preview address: `http://localhost:8000/#...`
+- After the wedding, empty the quotes after `LOCKED_IBAN` in `script.js`. Old versions stay in the repository's history, but they are encrypted too.
+
 ## Put it online with GitHub Pages
 
 1. Create a new **public** repository on GitHub (free GitHub Pages needs a public repository).
@@ -84,7 +105,7 @@ Good to know:
 
 ## Before you share the link
 
-- **The page is public.** Anyone who has the link can read the address and the bank details, and so can anyone who finds the repository. The page asks search engines not to list it, but treat the link as something you share only with guests.
+- **The page is public.** Anyone who finds the page or the repository can read everything in it, including the address. Only the IBAN is encrypted (see "Bank details"). The page asks search engines not to list it, but treat the link as something you share only with guests.
 - The two original images, `background.png` and `with_text.png`, are not used by the page. It loads `assets/cover.webp`, a compressed copy of `background.png` (111 KB instead of 2 MB), so that it opens quickly on a phone. If you change the artwork, export the new image as WebP to that same path and keep the 5:7 shape.
 - Likewise, `assets/villa1.png` is the original villa photo (7 MB) and is not used by the page. It loads `assets/villa1.webp`, a cropped copy with its colours toned to match the invitation.
 
