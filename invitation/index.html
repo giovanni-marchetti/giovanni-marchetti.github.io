@@ -109,14 +109,29 @@
               <div class="fold__panel" id="fold-gifts">
                 <div class="fold__inner">
                   <div class="fold__body">
-                    <!-- For guests who open the link with the key. script.js fills in the IBAN: do not write it here. -->
+                    <!-- For guests who open the link with the key. script.js fills in the bank details: do not write them here. -->
                     <template id="gifts-unlocked">
                       <p>Your presence is the best gift. But if you’d like to contribute a little extra, here are our bank details (Italian bank):</p>
-                      <p class="bank">
-                        <span class="bank__label">IBAN</span>
-                        <code class="bank__code" id="iban"></code>
-                        <button class="bank__copy" type="button" id="iban-copy">Copy</button>
-                      </p>
+                      <dl class="bank">
+                        <div>
+                          <dt class="bank__label">Account holder</dt>
+                          <dd class="bank__value bank__name" id="bank-name"></dd>
+                        </div>
+                        <div>
+                          <dt class="bank__label">IBAN</dt>
+                          <dd class="bank__value">
+                            <code class="bank__code" id="bank-iban"></code>
+                            <button class="bank__copy" type="button">Copy<span class="sr-only"> the IBAN</span></button>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt class="bank__label">SWIFT/BIC</dt>
+                          <dd class="bank__value">
+                            <code class="bank__code" id="bank-bic"></code>
+                            <button class="bank__copy" type="button">Copy<span class="sr-only"> the SWIFT/BIC</span></button>
+                          </dd>
+                        </div>
+                      </dl>
                     </template>
                     <!-- For everyone else. -->
                     <p id="gifts-locked">Your presence is the best gift. But if you’d like to contribute a little extra, just ask us for our bank details.</p>

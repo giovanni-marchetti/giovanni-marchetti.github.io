@@ -12,12 +12,12 @@
 
   /* ------------------------------------------------------------------------
      BANK DETAILS
-     The IBAN, encrypted. Do not type the IBAN itself here: anyone can read
-     this file. Run backend/lock_iban.py instead. It fills in this line and
-     prints the link for guests, which has the key at the end.
-     (README.md, "Bank details", explains how it works.)
+     The IBAN, the account holder and the SWIFT/BIC, encrypted. Do not type
+     them here: anyone can read this file. Run backend/lock_iban.py instead.
+     It fills in this line and prints the link for guests, which has the key
+     at the end. (README.md, "Bank details", explains how it works.)
      ------------------------------------------------------------------------ */
-  const LOCKED_IBAN = '';
+  const LOCKED_BANK = '5d713bca5d1b7c63721f1157d99e24b38308a04b0ed63fb0f252d18f437356f4425f96f30446cc0f97e6c0eee75fafa0767c7457f6a1adab6f4a04269d1da9fe8f1d86cc63e5c631a4d2128092dc04c7ee26ddf135fbccb6a2a83e9ba87686d8cfe0f6078c576eff56c68118b1621e9b353402b6248781ec14785753f1915360b12b';
 
   const root = document.documentElement;
   const card = document.getElementById('card');
@@ -144,47 +144,57 @@
     return Uint8Array.from(hex.match(/../g), (pair) => parseInt(pair, 16));
   }
 
-  async function unlockIban() {
+  async function unlockBank() {
     const key = location.hash.match(/[0-9a-f]{32}/i);
-    if (!key || !LOCKED_IBAN) return;
+    if (!key || !LOCKED_BANK) return;
     try {
-      const locked = fromHex(LOCKED_IBAN);
+      const locked = fromHex(LOCKED_BANK);
       const aes = await crypto.subtle.importKey('raw', fromHex(key[0]), 'AES-GCM', false, ['decrypt']);
-      const iban = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: locked.slice(0, 12) }, aes, locked.slice(12));
-      showIban(new TextDecoder().decode(iban));
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: locked.slice(0, 12) }, aes, locked.slice(12));
+      showBank(JSON.parse(new TextDecoder().decode(plain)));
     } catch (error) {
       // Not the right key: the page keeps saying "just ask us".
     }
   }
 
-  function showIban(text) {
+  function showBank(bank) {
     if (!unlockedGifts.isConnected) return; // already shown
     unlockedGifts.replaceWith(unlockedGifts.content);
     document.getElementById('gifts-locked').remove();
 
-    const iban = document.getElementById('iban');
-    const copyButton = document.getElementById('iban-copy');
-    iban.textContent = text;
+    document.getElementById('bank-name').textContent = bank.name;
+    document.getElementById('bank-iban').textContent = bank.iban;
+    document.getElementById('bank-bic').textContent = bank.bic;
 
-    copyButton.addEventListener('click', async () => {
-      let copied = false;
-      try {
-        // Without the spaces, which some banks' forms do not accept.
-        await navigator.clipboard.writeText(text.replace(/\s/g, ''));
-        copied = true;
-      } catch (error) {
-        // Older browsers: select the text and try the old copy command. If even
-        // that fails, the text stays selected, ready to be copied by hand.
-        selectText(iban);
-        try { copied = document.execCommand('copy'); } catch (ignored) { copied = false; }
-      }
-      copyButton.textContent = copied ? 'Copied!' : 'Selected';
-      copyButton.classList.add('is-done');
-      setTimeout(() => {
-        copyButton.textContent = 'Copy';
-        copyButton.classList.remove('is-done');
-      }, 2200);
+    // Each Copy button copies the code just before it, without the spaces,
+    // which some banks' forms do not accept in an IBAN.
+    document.querySelectorAll('.bank__copy').forEach((button) => {
+      const value = button.previousElementSibling;
+      const text = value.textContent.replace(/\s/g, '');
+      button.addEventListener('click', () => copy(text, value, button));
     });
+  }
+
+  async function copy(text, value, button) {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch (error) {
+      // Older browsers: select the text and try the old copy command. If even
+      // that fails, the text stays selected, ready to be copied by hand.
+      selectText(value);
+      try { copied = document.execCommand('copy'); } catch (ignored) { copied = false; }
+    }
+    // Only the visible word changes. The hidden words after it tell screen
+    // readers which detail the button copies.
+    const word = button.firstChild;
+    word.nodeValue = copied ? 'Copied!' : 'Selected';
+    button.classList.add('is-done');
+    setTimeout(() => {
+      word.nodeValue = 'Copy';
+      button.classList.remove('is-done');
+    }, 2200);
   }
 
   function selectText(element) {
@@ -195,8 +205,8 @@
     selection.addRange(range);
   }
 
-  unlockIban();
-  window.addEventListener('hashchange', unlockIban);
+  unlockBank();
+  window.addEventListener('hashchange', unlockBank);
 
   /* ------------------------------------------------------------------------
      RSVP

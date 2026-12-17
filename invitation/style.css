@@ -724,17 +724,19 @@ body {
   color: var(--terracotta-dark);
 }
 
-/* Bank details. */
+/* Bank details: a label above each value. The Copy buttons sit at the end of
+   the label's line, so that the values can use the full width of the box. */
 .bank {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5em 0.7em;
-  padding: 0.8em 0.9em 0.7em;
+  display: grid;
+  gap: 0.85em;
+  margin: 0 0 0.7em;
+  padding: 0.8em 0.9em 0.75em;
   border: 1.5px dashed rgba(117, 96, 5, 0.45);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.4);
 }
+
+.bank > div { position: relative; }
 
 .bank__label {
   font-size: var(--caps-size);
@@ -744,16 +746,26 @@ body {
   color: var(--olive);
 }
 
+.bank__value {
+  margin: 0.25em 0 0;
+  overflow-wrap: anywhere;
+}
+
+.bank__name { font-weight: 500; }
+
 .bank__code {
-  flex: 1 1 auto;
+  display: block;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: var(--caps-size);
   letter-spacing: 0.04em;
-  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
 .bank__copy {
+  position: absolute;
+  top: 0.775em; /* the middle of the label's line, which is 1.55 times its size */
+  right: 0;
+  transform: translateY(-50%);
   margin: 0;
   padding: 0.5em 0.9em 0.35em;
   border: 1.5px solid var(--green-700);
